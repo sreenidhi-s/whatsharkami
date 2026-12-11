@@ -92,3 +92,38 @@ revoke all on function public.record_card_action(uuid, text) from public;
 revoke all on function public.get_card_action_counts() from public;
 grant execute on function public.record_card_action(uuid, text) to anon, authenticated;
 grant execute on function public.get_card_action_counts() to anon, authenticated;
+
+-- Count distinct browser IDs that have opened the site. A browser keeps the
+-- same random ID in localStorage, and the primary key prevents repeat counts.
+create table if not exists public.shark_site_visitors (
+  visitor_id uuid primary key,
+  first_seen_at timestamptz not null default now(),
+  last_seen_at timestamptz not null default now()
+);
+
+alter table public.shark_site_visitors
+  add column if not exists last_seen_at timestamptz not null default now();
+
+alter table public.shark_site_visitors enable row level security;
+revoke all on public.shark_site_visitors from anon, authenticated;
+
+create or replace function public.record_unique_visitor(p_visitor_id uuid)
+returns boolean
+language plpgsql security definer
+set search_path = ''
+as $$
+begin
+  insert into public.shark_site_visitors (visitor_id)
+  values (p_visitor_id)
+  on conflict (visitor_id) do update
+    set last_seen_at = now();
+  return true;
+end;
+$$;
+
+revoke all on function public.record_unique_visitor(uuid) from public;
+grant execute on function public.record_unique_visitor(uuid) to anon, authenticated;
+
+-- Run this in the Supabase SQL Editor to see the total unique browsers:
+-- select count(*) as unique_site_visitors from public.shark_site_visitors;
+-- The last visit timestamp is stored in last_seen_at for each visitor_id.

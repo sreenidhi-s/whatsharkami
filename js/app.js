@@ -21,6 +21,7 @@ mountBubble(document.querySelector('#site-bubble'),{size:69,src:'assets/bubble.p
 mountCursor();
 mountSound();
 mountOcean();
+trackUniqueVisitor();
 
 const escape=(s='')=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -72,7 +73,25 @@ function nav(){
  });
 }
 
+const navToggle=document.querySelector('.nav__toggle');
+const navLinks=document.querySelector('#nav-links');
+function setMobileNavOpen(open){
+ const expanded=Boolean(open);
+ document.querySelector('.nav')?.classList.toggle('is-open',expanded);
+ navToggle?.setAttribute('aria-expanded',String(expanded));
+ navToggle?.setAttribute('aria-label',expanded?'Close navigation':'Open navigation');
+ if(navLinks)navLinks.inert=window.matchMedia('(max-width: 760px)').matches&&!expanded;
+}
+navToggle?.addEventListener('click',()=>setMobileNavOpen(navToggle.getAttribute('aria-expanded')!=='true'));
+document.addEventListener('click',event=>{
+ if(!event.target.closest('.nav'))setMobileNavOpen(false);
+});
+window.matchMedia('(max-width: 760px)').addEventListener('change',()=>setMobileNavOpen(false));
+setMobileNavOpen(false);
+
 function render(){
+ app.classList.toggle('is-scanning',state.page==='scanning');
+ app.dataset.page=state.page;
  nav();
  if(['what','why','who','where'].includes(state.page)) return renderInfo(state.page);
  if(state.page==='scanning')return renderScanning();
@@ -182,6 +201,8 @@ function beginReveal(){
 }
 
 async function renderScanning(){
+ app.classList.add('is-scanning');
+ app.dataset.page='scanning';
  app.innerHTML=frame(`<div class="scan-screen" role="status" aria-label="Preparing your Shark ID"><div class="scan-card" aria-hidden="true"><div class="scan-card-preview"></div><div class="scan-beam"></div></div><div class="scan-progress" aria-hidden="true"><i></i></div></div>`,'panel--scanning');
  const slot=app.querySelector('.scan-card-preview');
  try{
@@ -231,6 +252,30 @@ function newQuizId(){
   const r=Math.random()*16|0;
   return (c==='x'?r:(r&0x3|0x8)).toString(16);
  });
+}
+
+function getVisitorId(){
+ const storageKey='shark_visitor_id';
+ try{
+  let id=localStorage.getItem(storageKey);
+  if(!id){
+   id=newQuizId();
+   localStorage.setItem(storageKey,id);
+  }
+  return id;
+ }catch{
+  // Keep the site usable when browser storage is unavailable. This visit
+  // can still be recorded, but cannot be deduplicated across page loads.
+  return newQuizId();
+ }
+}
+
+async function trackUniqueVisitor(){
+ try{
+  await counterRpc('record_unique_visitor',{p_visitor_id:getVisitorId()});
+ }catch(error){
+  console.error('[ANALYTICS] Could not record visitor:',error);
+ }
 }
 
 
@@ -817,6 +862,7 @@ function renderWhere(){
 
 document.querySelectorAll('.nav__link').forEach(a=>a.addEventListener('click',e=>{
  e.preventDefault();
+ setMobileNavOpen(false);
  setPage(a.dataset.page);
 }));
 
@@ -827,6 +873,7 @@ window.addEventListener('hashchange',()=>{
 
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&dialog.open)dialog.close();
+ if(e.key==='Escape')setMobileNavOpen(false);
  if(e.altKey&&e.key==='ArrowLeft'&&state.index>0){
   state.index--;
   state.order=[];

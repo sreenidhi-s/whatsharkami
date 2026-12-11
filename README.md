@@ -24,9 +24,10 @@ Edit the `QUESTIONS` list in `js/questions.js`. Each answer has two shark keys: 
 
 Without setup, the WHAT page uses a local browser counter initialized at 12,847 and keeps working offline. For one shared count across visitors, use a free Supabase project:
 
-1. In Supabase, open **SQL Editor** and run [`counter.sql`](counter.sql). It creates an atomic quiz counter, prevents duplicate quiz completions per session, and adds an anonymous action log for Shark ID download/share button activations.
+1. In Supabase, open **SQL Editor** and run [`counter.sql`](counter.sql). It creates an atomic quiz counter, prevents duplicate quiz completions per session, adds an anonymous action log for Shark ID download/share button activations, and records distinct browser IDs with first and latest visit timestamps.
 2. Copy the project's **Project URL** and **anon/public key** into `url` and `anonKey` in [`js/counter-config.js`](js/counter-config.js). Do not use a service-role key in a browser file.
 3. Deploy the static site. The quiz counter will read the shared value and refresh every minute; if the backend is unreachable, the local counter remains available. Download/share analytics are sent without blocking either button. They count button activations, not confirmed file saves or completed posts.
+4. To see unique site visitors, run `select count(*) as unique_site_visitors from public.shark_site_visitors;` in Supabase **SQL Editor**. Counts are unique browsers based on a random ID in local storage, not verified people; clearing site data or using another browser/device creates a new ID.
 
 To view action totals in Supabase SQL Editor, run:
 

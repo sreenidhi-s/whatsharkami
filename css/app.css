@@ -590,3 +590,367 @@
   z-index:1;pointer-events:none;
   image-rendering:pixelated;
 }
+
+/* Hide the extra inline Instagram action beside the result controls on phones.
+   Keep the fixed corner Instagram link and all desktop layouts unchanged. */
+@media (max-width: 760px) {
+  .panel--id .card-actions .instagram-widget--inline {
+    display: none;
+  }
+}
+
+/* Phone fixes: keep the shark art fully inside its tile and fit the world map. */
+@media (max-width: 760px) {
+  .panel__inner {
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .catalogue {
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .tile {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .tile__art {
+    box-sizing: border-box;
+    height: clamp(112px, 34vw, 150px);
+    overflow: hidden;
+  }
+
+  .tile__art img {
+    width: 84%;
+    height: 84%;
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .map-scroll {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .map-wrap {
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: 100 / 52;
+  }
+
+  .map-wrap > img {
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+  }
+
+  .map-hotspot {
+    width: var(--diameter);
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .map-card {
+    max-width: calc(100% - 16px);
+  }
+}
+
+/* Mobile-only compact navigation, bubble, and centered scan reveal. */
+.nav__toggle { display: none; }
+.nav__links { display: contents; }
+
+@media (max-width: 760px) {
+  .site-bubble .bubble {
+    width: 40px;
+    height: 43px;
+  }
+
+  .nav {
+    top: 14px;
+    right: 12px;
+    left: auto;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 0;
+  }
+
+  .nav__toggle {
+    position: relative;
+    z-index: 2;
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 4px solid #13375e;
+    background: #fff2f2;
+    color: #13375e;
+    cursor: pointer;
+    clip-path: polygon(8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px),0 8px,4px 8px,4px 4px,8px 4px);
+  }
+
+  .nav__toggle:hover,
+  .nav__toggle:focus-visible {
+    background: #bdf0cf;
+  }
+
+  .nav__toggle svg {
+    width: 23px;
+    height: 23px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: square;
+  }
+
+  .nav__links {
+    width: min(72vw, 310px);
+    max-width: 0;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-around;
+    gap: 0;
+    overflow: hidden;
+    margin-right: 0;
+    padding: 0;
+    border: 0 solid #13375e;
+    background: rgba(19, 55, 94, .96);
+    opacity: 0;
+    visibility: hidden;
+    transition: max-width 220ms steps(6, end), opacity 140ms linear, margin-right 180ms steps(4, end), padding 180ms steps(4, end), border-width 180ms steps(4, end), visibility 0s linear 220ms;
+  }
+
+  .nav.is-open .nav__links {
+    max-width: min(72vw, 310px);
+    margin-right: 8px;
+    padding: 4px 6px;
+    border-width: 3px;
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .nav__link {
+    min-width: 0;
+    padding: 7px 5px;
+    font-size: clamp(13px, 3.5vw, 16px);
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .nav__link span {
+    height: 2px;
+  }
+
+  .stage.is-scanning {
+    min-height: 100svh;
+    box-sizing: border-box;
+    padding: 82px 12px 72px;
+    place-items: center;
+  }
+
+  .stage.is-scanning .panel--scanning {
+    width: 100%;
+    height: calc(100svh - 154px);
+    min-height: 0;
+    box-sizing: border-box;
+  }
+
+  .stage.is-scanning .panel--scanning .panel__inner {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+    justify-content: center;
+  }
+
+  .stage.is-scanning .scan-screen {
+    width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .nav__links {
+    width: min(70vw, 280px);
+  }
+
+  .nav.is-open .nav__links {
+    max-width: min(70vw, 280px);
+  }
+
+  .nav__link {
+    padding-inline: 3px;
+    font-size: 12px;
+  }
+}
+
+/* Final phone fit and frame refinements. */
+@media (max-width: 760px) {
+  .site-bubble {
+    top: 14px;
+    left: 12px;
+  }
+
+  .stage[data-page="home"] .panel {
+    min-height: min(722px, calc(100svh - 136px));
+    display: flex;
+    box-sizing: border-box;
+  }
+
+  .stage[data-page="home"] .panel__inner {
+    flex: 1 1 auto;
+    width: 100%;
+    box-sizing: border-box;
+    background: rgba(205, 210, 220, .58) !important;
+  }
+
+  .nav__links {
+    border: 0 !important;
+    clip-path: polygon(8px 0,calc(100% - 8px) 0,calc(100% - 8px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 3px) calc(100% - 8px),calc(100% - 3px) calc(100% - 3px),calc(100% - 8px) calc(100% - 3px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 8px),0 calc(100% - 8px),0 8px,3px 8px,3px 3px,8px 3px);
+  }
+
+  .nav.is-open .nav__links {
+    padding: 8px 10px;
+  }
+
+  .nav.is-open .nav__toggle::before {
+    background: #bdf0cf;
+  }
+
+  /* Touch browsers can keep :hover/:focus after a tap. Only show mint while open. */
+  .nav:not(.is-open) .nav__toggle::before {
+    background: #fff2f2;
+  }
+
+  .home-title {
+    width: 100%;
+    max-width: 100%;
+    margin-top: 6px;
+    font-size: clamp(28px, 7.5vw, 36px);
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  .home-lead {
+    max-width: 100%;
+    font-size: 16px;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .home-row {
+    margin-top: 12px;
+    padding: 0;
+    gap: 10px;
+  }
+
+  .home-copy {
+    gap: 12px;
+  }
+
+  .home-prompt {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+
+  .whale-home {
+    width: min(132px, 36vw);
+  }
+
+  .whale-speech {
+    right: -40%;
+    max-width: 82%;
+    font-size: 13px;
+  }
+
+  .name-form {
+    width: min(100%, 360px);
+  }
+
+  .name-form input {
+    height: 54px;
+    padding-inline: 18px;
+    font-size: 18px;
+  }
+
+  .home-start {
+    min-width: 124px;
+    padding: 7px 20px;
+    font-size: 16px;
+  }
+
+  .stage.is-scanning {
+    min-height: 100svh;
+    height: 100svh;
+    padding: 82px 12px 72px;
+  }
+
+  .stage.is-scanning .panel--scanning {
+    height: calc(100svh - 154px);
+    min-height: 0;
+  }
+
+  .stage.is-scanning .panel--scanning .panel__inner {
+    height: 100%;
+    min-height: 0;
+    background: rgba(205, 210, 220, .58) !important;
+  }
+
+  .stage.is-scanning .scan-screen {
+    flex: 0 0 auto;
+    margin: auto;
+  }
+
+  .stage[data-page="where"] .panel {
+    height: calc(100svh - 158px);
+    min-height: 0;
+    display: flex;
+    box-sizing: border-box;
+  }
+
+  .stage[data-page="where"] .panel__inner {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+    background: rgba(205, 210, 220, .58) !important;
+  }
+
+  .nav__toggle {
+    border: 0;
+    isolation: isolate;
+    background: #13375e;
+    clip-path: polygon(12px 0,calc(100% - 12px) 0,calc(100% - 12px) 3px,calc(100% - 6px) 3px,calc(100% - 6px) 6px,calc(100% - 3px) 6px,calc(100% - 3px) 12px,100% 12px,100% calc(100% - 12px),calc(100% - 3px) calc(100% - 12px),calc(100% - 3px) calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) calc(100% - 3px),calc(100% - 12px) calc(100% - 3px),calc(100% - 12px) 100%,12px 100%,12px calc(100% - 3px),6px calc(100% - 3px),6px calc(100% - 6px),3px calc(100% - 6px),3px calc(100% - 12px),0 calc(100% - 12px),0 12px,3px 12px,3px 6px,6px 6px,6px 3px,12px 3px);
+  }
+
+  .nav__toggle::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    z-index: 0;
+    background: #fff2f2;
+    clip-path: inherit;
+    pointer-events: none;
+  }
+
+  .nav__toggle svg {
+    position: relative;
+    z-index: 1;
+  }
+
+  .nav__toggle:hover::before,
+  .nav__toggle:focus-visible::before {
+    background: #bdf0cf;
+  }
+}

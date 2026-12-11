@@ -43,10 +43,15 @@
     <span class="instagram-tooltip" aria-hidden="true">Check out our insta page</span>
   </span>
   <nav class="nav" aria-label="Main navigation">
-    <a class="nav__link" href="#what" data-page="what">WHAT<span></span></a>
-    <a class="nav__link" href="#why" data-page="why">WHY<span></span></a>
-    <a class="nav__link" href="#who" data-page="who">WHO<span></span></a>
-    <a class="nav__link" href="#where" data-page="where">WHERE<span></span></a>
+    <button class="nav__toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="nav-links">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <div class="nav__links" id="nav-links" inert>
+      <a class="nav__link" href="#what" data-page="what">WHAT<span></span></a>
+      <a class="nav__link" href="#why" data-page="why">WHY<span></span></a>
+      <a class="nav__link" href="#who" data-page="who">WHO<span></span></a>
+      <a class="nav__link" href="#where" data-page="where">WHERE<span></span></a>
+    </div>
   </nav>
   <main id="app" class="stage" tabindex="-1"></main>
   <dialog id="shark-dialog" class="shark-dialog" aria-labelledby="dialog-title"></dialog>
