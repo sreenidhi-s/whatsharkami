@@ -76,12 +76,23 @@ const ANSWER_PITCH = [392, 440, 494, 523]; // A, B, C, D
 // pentatonic steps so any zones heard together sound pleasant (C major pentatonic)
 const PENTATONIC = [0, 2, 4, 7, 9];
 function zoneFreq(i) {
-  const n = i % 14;
+  const index = Number.isFinite(Number(i)) ? Math.trunc(Number(i)) : 0;
+  const n = ((index % 14) + 14) % 14;
   const semis = PENTATONIC[n % 5] + 12 * Math.floor(n / 5);
   return 330 * 2 ** (semis / 12); // starts at E4 and climbs ~2.5 octaves
 }
 
 const SOUNDS = {
+  // brief, warm three-note location signature, varied by each map marker
+  location: (c, i = 0) => {
+    const root = zoneFreq(i);
+    const steps = [[0, 4, 7], [0, 2, 7], [0, 5, 9], [0, 4, 9], [0, 2, 5], [0, 7, 9], [0, 5, 7]];
+    const motif = steps[i % steps.length];
+    motif.forEach((step, n) => {
+      const f = root * 2 ** (step / 12);
+      tone(c, { f, t: n * 0.105, d: 0.14 + n * 0.025, type: n === 1 ? 'triangle' : 'sine', v: n === 2 ? 0.2 : 0.24 });
+    });
+  },
   // soft water-droplet bloop, pitch depends on the map zone (arg = zone index)
   drop: (c, i = 0) => {
     const f = zoneFreq(i);
@@ -211,12 +222,20 @@ function playHoverTick() {
 }
 
 function zoneIndex(el) {
-  return Array.prototype.indexOf.call(document.querySelectorAll('.map-hotspot'), el);
+  const selector = el.classList.contains('where-hotspot') ? '.where-hotspot' : '.map-hotspot';
+  return Array.prototype.indexOf.call(document.querySelectorAll(selector), el);
 }
 
 /** Like playHoverTick but for any sound: never wakes the audio engine. */
 function playHover(name, arg) {
-  if (muted || !ctx || ctx.state !== 'running') return;
+  if (muted) return;
+  if (name === 'location') {
+    // Hover itself is an explicit preview request; wake a suspended context if
+    // the visitor arrived directly on WHERE without another sound gesture.
+    playSound(name, arg);
+    return;
+  }
+  if (!ctx || ctx.state !== 'running') return;
   SOUNDS[name](ctx, arg);
 }
 
@@ -284,6 +303,8 @@ export function mountSound() {
       playSound('success');
     } else if (t.matches('[data-action="back"], [data-action="back-result"], [data-action="restart"], [data-action="retake"]')) {
       playSound('back');
+    } else if (t.matches('.where-hotspot')) {
+      // WHERE locations preview their sound on hover, never on click.
     } else if (t.matches('[data-shark]')) {
       // the dialog's whoosh handles tiles; map zones play their own pitch
       // (on mouse devices that already played on hover)
@@ -312,7 +333,8 @@ export function mountSound() {
       const now = performance.now();
       if (now - lastAt < 60) return;
       lastAt = now;
-      if (t.classList.contains('map-hotspot')) playHover('drop', zoneIndex(t));
+      if (t.classList.contains('where-hotspot')) playHover('location', zoneIndex(t));
+      else if (t.classList.contains('map-hotspot')) playHover('drop', zoneIndex(t));
       else playHoverTick();
     });
   }
@@ -321,6 +343,8 @@ export function mountSound() {
   document.addEventListener('focusin', (e) => {
     if (e.target.classList && e.target.classList.contains('map-hotspot')) {
       playSound('drop', zoneIndex(e.target));
+    } else if (e.target.classList && e.target.classList.contains('where-hotspot') && e.target.matches(':focus-visible')) {
+      playSound('location', zoneIndex(e.target));
     }
   });
 

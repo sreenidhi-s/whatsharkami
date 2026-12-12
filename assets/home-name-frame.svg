@@ -1,0 +1,24 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="400" height="85" viewBox="0 0 400 85" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Rectangle 2 &#226;&#128;&#148; Pixelated">
+<use xlink:href="#stroke0_0_4" fill="url(#paint0_radial_0_4)" fill-opacity="0.25"/>
+<mask id="stroke1_0_4" fill="white">
+<use xlink:href="#stroke0_0_4"/>
+</mask>
+<path d="M25.3846 0H374.615H379.692H384.769H389.846V6.6H394.923V13.2H400V19.8V26.4V33V52V58.6V65.2V71.8H394.923V78.4H389.846V85H384.769H379.692H374.615H25.3846H20.3077H15.2308H10.1538V78.4H5.07692V71.8H0V65.2V58.6V52V33V26.4V19.8V13.2H5.07692V6.6H10.1538V0H15.2308H20.3077H25.3846Z" stroke-width="16" stroke="url(#paint1_linear_0_4)" mask="url(#stroke1_0_4)"/>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_4" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(200 2.42363e-06) rotate(90) scale(85 10.6879)">
+<stop stop-color="#CAFCC3"/>
+<stop offset="1" stop-color="#AFAFAF"/>
+</radialGradient>
+<linearGradient id="paint1_linear_0_4" x1="186.923" y1="2.75414e-06" x2="186.923" y2="72.5" gradientUnits="userSpaceOnUse">
+<stop stop-color="#CAFCC3"/>
+<stop offset="0.1875" stop-color="#E5EBD5"/>
+<stop offset="0.384615" stop-color="#F8DEE2"/>
+<stop offset="0.5625" stop-color="#FFDAE6"/>
+<stop offset="0.735577" stop-color="#C2E1F4"/>
+<stop offset="0.9375" stop-color="#D0C3FB"/>
+</linearGradient>
+<path id="stroke0_0_4" d="M25.3846 0H374.615H379.692H384.769H389.846V6.6H394.923V13.2H400V19.8V26.4V33V52V58.6V65.2V71.8H394.923V78.4H389.846V85H384.769H379.692H374.615H25.3846H20.3077H15.2308H10.1538V78.4H5.07692V71.8H0V65.2V58.6V52V33V26.4V19.8V13.2H5.07692V6.6H10.1538V0H15.2308H20.3077H25.3846Z"/>
+</defs>
+</svg>

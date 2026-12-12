@@ -8,26 +8,24 @@ function isTouch() {
 
 function drawArrow(ctx, size) {
   ctx.clearRect(0, 0, size, size);
-  const px = size / 11;
-  const cells = [
-    [0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7],
-    [1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6],
-    [2, 2], [2, 3], [2, 4], [2, 5],
-    [3, 3], [3, 4],
-    [4, 4], [4, 5],
-    [5, 5], [5, 6],
-    [6, 6], [6, 7],
-    [7, 7],
-  ];
-  const outline = [
-    [-1, -1], [1, 0], [1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [1, 8],
-    [0, 8], [-1, 7], [2, 6], [3, 5], [4, 6], [5, 7], [6, 8], [7, 8], [8, 8], [8, 7],
-    [7, 6], [6, 5], [5, 4], [4, 3], [3, 2], [2, 1], [1, -1], [0, -1],
-  ];
-  ctx.fillStyle = '#fff2f2';
-  outline.forEach(([x, y]) => ctx.fillRect((x + 1) * px, (y + 1) * px, px, px));
-  ctx.fillStyle = '#825c6c';
-  cells.forEach(([x, y]) => ctx.fillRect((x + 1) * px, (y + 1) * px, px, px));
+  const px = size / 16;
+  const drawShape = (points, color) => {
+    ctx.beginPath();
+    points.forEach(([x, y], index) => {
+      if (index === 0) ctx.moveTo(x * px, y * px);
+      else ctx.lineTo(x * px, y * px);
+    });
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  };
+
+  // A single closed silhouette keeps the arrowhead and handle connected.
+  drawShape([[0, 0], [0, 12], [3, 9], [7, 16], [10, 14], [6, 8], [12, 8]], '#13375e');
+  drawShape([[1, 2], [1, 10], [3, 8], [7, 14], [8, 13], [4, 7], [10, 7]], '#fff2f2');
+  ctx.fillStyle = '#f7c6dc';
+  ctx.fillRect(2 * px, 3 * px, px, px);
+  ctx.fillRect(3 * px, 4 * px, px, px);
 }
 
 /**
@@ -46,11 +44,11 @@ export function mountCursor() {
 
   const canvas = document.createElement('canvas');
   canvas.className = 'px-cursor__arrow';
-  canvas.width = 88;
-  canvas.height = 88;
+  canvas.width = 128;
+  canvas.height = 128;
   canvas.style.width = `${CURSOR.size}px`;
   canvas.style.height = `${CURSOR.size}px`;
-  drawArrow(canvas.getContext('2d'), 88);
+  drawArrow(canvas.getContext('2d'), 128);
 
   const ring = document.createElement('span');
   ring.className = 'px-cursor__ring';
@@ -62,7 +60,7 @@ export function mountCursor() {
     const d = document.createElement('span');
     d.className = 'px-cursor__dot';
     d.style.background = PALETTE[i % PALETTE.length];
-    d.style.width = `${5 - Math.min(2, i >> 1)}px`;
+    d.style.width = `${4 - Math.min(2, i >> 1)}px`;
     d.style.height = d.style.width;
     root.appendChild(d);
     dots.push({ el: d, x: 0, y: 0 });
@@ -99,8 +97,19 @@ export function mountCursor() {
   const onDown = () => root.classList.add('is-pressed');
   const onUp = () => root.classList.remove('is-pressed');
   const onOver = (e) => {
-    const clickable = e.target.closest('a, button, input, [data-cursor="hover"]');
-    root.classList.toggle('is-hover', Boolean(clickable));
+    const target = e.target instanceof Element ? e.target : null;
+    const interactive = target?.closest([
+      'a[href]', 'a[onclick]', 'area[href]',
+      'button:not(:disabled)', 'input:not(:disabled):not([type="hidden"])',
+      'select:not(:disabled)', 'textarea:not(:disabled)', 'summary', 'label[for]',
+      '[role="button"]', '[role="link"]', '[role="checkbox"]', '[role="radio"]',
+      '[role="switch"]', '[role="tab"]', '[role="option"]', '[role="menuitem"]',
+      '[role="menuitemcheckbox"]', '[role="menuitemradio"]', '[role="combobox"]',
+      '[tabindex]:not([tabindex="-1"])', '[contenteditable="true"]', '[onclick]',
+      '[data-action]', '[data-page]', '[data-answer]', '[data-shark]', '[data-where-shark]',
+      '[data-folio-action]', '[data-folio-profile]', '[data-cursor="hover"]',
+    ].join(','));
+    root.classList.toggle('is-hover', Boolean(interactive && !interactive.matches(':disabled')));
   };
   const onBurst = () => {
     root.classList.add('is-bursting');
@@ -120,8 +129,8 @@ export function mountCursor() {
     let ty = cy;
     dots.forEach((d, i) => {
       const f = reduced ? 1 : CURSOR.trailFollow * (0.55 + i * 0.08);
-      d.x += (tx - 6 - i * 3 - d.x) * f;
-      d.y += (ty + 10 + i * 4 - d.y) * f;
+      d.x += (tx - 4 - i * 2 - d.x) * f;
+      d.y += (ty + 6 + i * 2 - d.y) * f;
       d.el.style.transform = `translate3d(${d.x}px, ${d.y}px, 0)`;
       tx = d.x;
       ty = d.y;

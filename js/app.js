@@ -6,9 +6,10 @@ import { mountCursor } from './cursor.js';
 import { mountSound, playSound } from './sound.js';
 import { mountOcean } from './ocean.js';
 import { CARD_CUSTOMIZER_DATA } from './card-customizer-data.js';
+import { SHARKFOLIO_PROFILES } from './sharkfolio-data.js';
 
 const app=document.querySelector('#app'), dialog=document.querySelector('#shark-dialog');
-const state={page:'home',index:0,answers:[],order:[],result:null,name:sessionStorage.getItem('sharkName')||'',completed:false,completionId:null,hover:null};
+const state={page:'home',index:0,answers:[],order:[],result:null,name:sessionStorage.getItem('sharkName')||'',completed:false,completionId:null,hover:null,folioSharkId:null};
 state.customization={theme:'navy',border:'star',stickers:[],activeTab:'color',selectedSticker:null};
 let revealTimeout=null;
 let cardPreviewRevision=0;
@@ -27,7 +28,7 @@ const escape=(s='')=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>
 function setPage(page){
  if(revealTimeout&&page!=='scanning'){clearTimeout(revealTimeout);revealTimeout=null;}
  if(page!=='home')clearHomeWhale();
- state.page=page; history.replaceState(null,'',`#${page}`); render();
+ state.page=page; history.replaceState(null,'',page==='sharkfolio'?`#sharkfolio/${state.folioSharkId||state.result?.primary||'thresher'}`:`#${page}`); render();
 }
 function frame(inner,cls=''){return `<section class="panel ${cls}"><div class="panel__inner">${inner}</div></section>`;}
 
@@ -66,6 +67,7 @@ function scheduleWhaleBubble(host){
 
 function nav(){
  document.querySelectorAll('.nav__link').forEach(a=>{
+  if(a.dataset.page==='sharkfolio')a.hidden=state.page!=='card';
   a.classList.toggle('is-active',a.dataset.page===state.page);
   if(a.dataset.page===state.page)a.setAttribute('aria-current','page');
   else a.removeAttribute('aria-current');
@@ -73,10 +75,17 @@ function nav(){
 }
 
 function render(){
+ document.body.classList.toggle('page-why',state.page==='why');
+ document.body.classList.toggle('page-who',state.page==='who');
+ document.body.classList.toggle('page-where',state.page==='where');
+ document.body.classList.toggle('page-quiz',state.page==='quiz');
+ document.body.classList.toggle('page-card',state.page==='card');
+ document.body.classList.toggle('page-sharkfolio',state.page==='sharkfolio');
  nav();
  if(['what','why','who','where'].includes(state.page)) return renderInfo(state.page);
  if(state.page==='scanning')return renderScanning();
  if(state.page==='card')return renderCard();
+ if(state.page==='sharkfolio')return renderSharkfolio();
  if(state.page==='result')return renderResult();
  if(state.page==='quiz')return renderQuiz();
  return renderHome();
@@ -84,12 +93,15 @@ function render(){
 
 function renderHome(){
  clearHomeWhale();
- app.innerHTML=frame(`<h1 class="home-title">WHATSHARKAMI.ORG</h1><p class="home-lead">answer some questions and find a shark that matches you!</p><div class="home-row"><form class="home-copy" id="start-form"><label class="home-prompt" for="start-name">enter your name to get started!</label><div class="name-form"><input id="start-name" maxlength="24" autocomplete="given-name" placeholder="your name" value="${escape(state.name)}"/></div><button class="home-start" type="submit">START</button></form><div class="whale-home" id="whale-home"><div class="whale-speech" id="whale-speech" aria-live="polite" hidden></div><img class="mascot whale-shark" src="assets/shark-whale.png" alt="Whale shark mascot"/><span class="whale-eyelids" aria-hidden="true"><i></i><i></i></span><span class="whale-plankton" aria-hidden="true"><i></i><i></i></span><div class="whale-mouth-bubble" id="whale-mouth-bubble" hidden></div></div></div>`);
+ app.innerHTML=frame(`<header class="home-heading"><div class="home-brand"><img class="home-logo-shark" src="assets/home-logo-shark.gif" alt=""/><h1 class="home-title">WHATSHARKAMI</h1></div><p class="home-lead">answer some questions and find a shark that matches you!</p></header><div class="home-row"><form class="home-copy" id="start-form"><label class="home-prompt" for="start-name">enter your name to get started!</label><div class="name-form"><input id="start-name" maxlength="24" autocomplete="given-name" placeholder="your name" value="${escape(state.name)}"/></div><button class="home-start" type="submit"><span class="home-start-label">let’s goo</span><img src="assets/home-heart.gif" alt=""/></button></form><div class="whale-home" id="whale-home"><div class="whale-speech" id="whale-speech" aria-live="polite" hidden></div><img class="mascot whale-shark" src="assets/shark-whale.png" alt="Whale shark mascot"/><span class="whale-eyelids" aria-hidden="true"><i></i><i></i></span><span class="whale-plankton" aria-hidden="true"><i></i><i></i></span><div class="whale-mouth-bubble" id="whale-mouth-bubble" hidden></div></div></div>`,'panel--home');
 
  const input=app.querySelector('#start-name');
  const whale=app.querySelector('#whale-home');
  const speech=app.querySelector('#whale-speech');
  const mouthBubble=app.querySelector('#whale-mouth-bubble');
+
+ input.addEventListener('pointerdown',()=>input.classList.add('is-pointer-focused'));
+ input.addEventListener('blur',()=>input.classList.remove('is-pointer-focused'));
 
  homeWhaleBubble=mountBubble(mouthBubble,{size:25,src:'assets/bubble.png',muted:true,ariaLabel:'Pop the whale shark’s bubble',onBurst:()=>{
   cancelWhaleTimer(whaleBubbleHideTimer);
@@ -129,6 +141,28 @@ function renderHome(){
  });
 }
 
+function openWhatsNew(){
+ try{
+  if(sessionStorage.getItem('whatsNew:197-324')==='shown')return;
+  sessionStorage.setItem('whatsNew:197-324','shown');
+ }catch(_){/* allow the announcement if session storage is unavailable */}
+ dialog.classList.remove('folio-construction-dialog');
+ dialog.classList.add('whats-new-dialog');
+ dialog.setAttribute('aria-labelledby','whats-new-title');
+ dialog.setAttribute('tabindex','-1');
+ dialog.setAttribute('autofocus','');
+ dialog.innerHTML=`<header class="wn-header"><img class="wn-logo" src="assets/whats-new-shark.png" alt=""/><h2 id="whats-new-title">what’s new?</h2><button type="button" class="wn-close" aria-label="Close what’s new"><span aria-hidden="true"></span></button></header><div class="wn-divider" aria-hidden="true"></div><section class="wn-updates" aria-label="What’s new"><p class="wn-update wn-update--ui">+ we have updated the <span class="wn-inline-art">UI !! <img src="assets/whats-new-ui.png" alt=""/></span></p><p class="wn-update wn-update--folio">+ newly added feature : sharkfolio! check out your compatible and non compatible <span class="wn-inline-art">sharks! <img src="assets/whats-new-folio.png" alt=""/></span></p><p class="wn-update wn-update--feedback">+ a feedback form, so you could give us your <span class="wn-inline-art">suggestions <img src="assets/whats-new-feedback.png" alt=""/></span></p><p class="wn-update wn-update--construction">+ under construction : an ocean <img src="assets/whats-new-under-construction.png" alt=""/> to explore along with other<br/>users and learn about ocean life !!</p><p class="wn-update wn-update--thanks">+ thank you for all the <span class="wn-inline-art">love <img src="assets/whats-new-thanks.png" alt=""/></span> you guys have shown for this<br/>project! we’ll keep working on to refine it!</p></section>`;
+ dialog.showModal();
+ dialog.focus({preventScroll:true});
+ dialog.querySelector('.wn-close').onclick=()=>dialog.close();
+ dialog.addEventListener('close',()=>{
+  dialog.classList.remove('whats-new-dialog');
+  dialog.setAttribute('aria-labelledby','dialog-title');
+  dialog.removeAttribute('tabindex');
+  dialog.removeAttribute('autofocus');
+ },{once:true});
+}
+
 function shuffle(){
  const values=[0,1,2,3];
  for(let i=values.length-1;i>0;i--){
@@ -140,6 +174,7 @@ function shuffle(){
 
 function renderQuiz(){
  const q=QUESTIONS[state.index];
+ const questionArt=['quiz-question-shark.png','quiz-question-two.png','quiz-question-3.png','quiz-question-4.png','quiz-question-5.png','quiz-question-6.png','quiz-question-7.png','quiz-question-8.png','quiz-question-9.png','quiz-question-10.png'];
 
  if(!q){
   return beginReveal();
@@ -147,7 +182,7 @@ function renderQuiz(){
 
  if(!state.order.length)state.order=shuffle();
 
- app.innerHTML=frame(`<h1 class="quiz-head">MAKE YOUR CHOICES</h1><div class="progress"><span>QUESTION ${state.index+1} OF 10</span><div class="segments" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="${state.index+1}" aria-label="Question ${state.index+1} of 10">${QUESTIONS.map((_,i)=>`<i class="${i<=state.index?'is-on':''}"></i>`).join('')}</div></div><h2 class="question" id="question-text">${escape(q.text)}</h2><div class="answers" role="group" aria-labelledby="question-text">${state.order.map((n,i)=>`<button class="answer" data-answer="${n}"><b>${'ABCD'[i]}</b><span>${escape(q.answers[n].text)}</span></button>`).join('')}</div><div class="quiz-controls"><button class="text-button" data-action="back">← BACK</button><button class="text-button" data-action="restart">START OVER</button></div>`,'panel--quiz');
+ app.innerHTML=frame(`<h1 class="quiz-head${state.index===0?' quiz-head--first':''}">MAKE YOUR CHOICES</h1><div class="quiz-content"><div class="progress"><span>QUESTION ${state.index+1} OF 10</span><div class="segments" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="${state.index+1}" aria-label="Question ${state.index+1} of 10">${QUESTIONS.map((_,i)=>`<i class="${i<=state.index?'is-on':''}"></i>`).join('')}</div></div><img class="quiz-question-mascot${state.index===0?'':' quiz-question-mascot--large'}" src="assets/${questionArt[state.index]||questionArt[0]}" alt=""/><h2 class="question" id="question-text">${escape(q.text)}</h2><div class="answers" role="group" aria-labelledby="question-text">${state.order.map((n,i)=>`<button class="answer" data-answer="${n}"><b>${'ABCD'[i]}</b><span>${escape(q.answers[n].text)}</span></button>`).join('')}</div><div class="quiz-controls"><button class="text-button" data-action="back">← BACK</button><button class="text-button" data-action="restart">START OVER</button></div></div>`,'panel--quiz');
 
  app.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{
   state.answers[state.index]=Number(b.dataset.answer);
@@ -251,7 +286,17 @@ async function countCompletion(){
  state.completed=true;
 
  const id=state.completionId||newQuizId();
+ const sharkId=SHARKS[state.result?.primary]?state.result.primary:'thresher';
  state.completionId=id;
+
+ const sharkCountKey=`sharkMatches:${sharkId}`;
+ const localSessionKey=`sharkMatchSession:${id}`;
+ let sharkCount=Number(localStorage.getItem(sharkCountKey))||0;
+ if(localStorage.getItem(localSessionKey)!==sharkId){
+  sharkCount++;
+  localStorage.setItem(localSessionKey,sharkId);
+ }
+ localStorage.setItem(sharkCountKey,String(sharkCount));
 
  console.log('[COUNTER] Sending request:', id);
  console.log('[COUNTER] Config:', window.SHARK_COUNTER);
@@ -269,6 +314,18 @@ async function countCompletion(){
  }catch(error){
   console.error('[COUNTER] Request failed:',error);
  }
+
+ try{
+  const perSharkCount=await counterRpc('record_shark_result',{
+   p_session_id:id,
+   p_shark_id:sharkId
+  });
+  if(Number.isFinite(perSharkCount)){
+   localStorage.setItem(sharkCountKey,String(perSharkCount));
+  }
+ }catch(error){
+  console.error('[COUNTER] Shark result count request failed:',error);
+ }
 }
 
 
@@ -277,7 +334,7 @@ function renderResult(){
  const primary=SHARKS[state.result?.primary||'thresher'];
  const secondary=SHARKS[state.result?.secondary||'hammerhead'];
 
- app.innerHTML=frame(`<h1 class="page-title">YOUR SHARK IS...</h1><div class="accent" aria-hidden="true"><i></i><i></i><i></i></div><p class="page-body result-subtitle">You’re a <strong>${escape(primary.name.replace(' Shark',''))}</strong> with <strong>${escape(secondary.name.replace(' Shark',''))}</strong> energy!</p><div class="result-layout"><div class="result-preview result-preview--stamp" style="--shark-color:${ZONES[primary.id].color}"><img src="${primary.image}" alt="Illustration of a ${primary.name}"/><span>YOUR SHARK</span><b>${escape(primary.title)}</b><small>SECONDARY SHARK · ${escape(secondary.name)}</small></div><div class="name-panel"><label for="visitor-name">WHAT SHOULD YOUR SHARK ID SAY?</label><input id="visitor-name" maxlength="24" autocomplete="given-name" placeholder="Your name" value="${escape(state.name)}"/><button class="pixel-button" data-action="make-card">GET MY SHARK ID</button><p class="secondary-line">Secondary shark: <b>${escape(secondary.title)}</b></p><button class="text-button" data-action="retake">↻ TAKE THE QUIZ AGAIN</button></div></div>`,'panel--result');
+ app.innerHTML=frame(`<h1 class="page-title">YOUR SHARK IS...</h1><div class="accent" aria-hidden="true"><i></i><i></i><i></i></div><p class="page-body result-subtitle">You’re a <strong>${escape(primary.name.replace(' Shark',''))}</strong> with <strong>${escape(secondary.name.replace(' Shark',''))}</strong> energy!</p><div class="result-layout"><div class="result-preview result-preview--stamp" style="--shark-color:${ZONES[primary.id].color}"><img src="${primary.image}" alt="Illustration of a ${primary.name}"/><span>YOUR SHARK</span><b>${escape(primary.title)}</b><small>SECONDARY SHARK · ${escape(secondary.name)}</small></div><div class="name-panel"><label for="visitor-name">WHAT SHOULD YOUR SHARK ID SAY?</label><input id="visitor-name" maxlength="24" autocomplete="given-name" placeholder="Your name" value="${escape(state.name)}"/><div class="result-actions"><button class="pixel-button" data-action="make-card">SHARK ID</button><button class="pixel-button pixel-button--secondary" data-action="sharkfolio">SHARKFOLIO</button></div><p class="secondary-line">Secondary shark: <b>${escape(secondary.title)}</b></p><button class="text-button" data-action="retake">↻ TAKE THE QUIZ AGAIN</button></div></div>`,'panel--result');
 
  app.querySelector('#visitor-name').oninput=e=>{
   state.name=e.target.value.slice(0,24);
@@ -289,8 +346,60 @@ function renderResult(){
   sessionStorage.setItem('sharkName',state.name);
   setPage('card');
  };
+ app.querySelector('[data-action="sharkfolio"]').onclick=()=>openSharkfolio(primary.id);
 
  app.querySelector('[data-action="retake"]').onclick=restart;
+}
+
+function openSharkfolio(id){
+ const sharkId=SHARKS[id]?id:'thresher';
+ state.folioSharkId=sharkId;
+ if(!state.result)state.result={primary:sharkId,secondary:SHARKFOLIO_PROFILES[sharkId].compatible.id};
+ setPage('sharkfolio');
+}
+
+function renderSharkfolio(){
+ const id=SHARKS[state.folioSharkId]?state.folioSharkId:SHARKS[state.result?.primary]?state.result.primary:'thresher';
+ const shark=SHARKS[id],profile=SHARKFOLIO_PROFILES[id];
+ const compatible=SHARKS[profile.compatible.id],incompatible=SHARKS[profile.incompatible.id];
+ const matches=Number(localStorage.getItem(`sharkMatches:${id}`))||0;
+ const matchLabel=count=>`${count.toLocaleString()} number of users have this shark`;
+ const relationCard=(relation,kind)=>{
+  const other=SHARKS[relation.id];
+  const marker=kind==='compatible with'?'compatible':'incompatible';
+  return `<button type="button" class="folio-related" data-folio-profile="${other.id}" aria-label="View ${escape(other.name)} profile: ${escape(relation.reason)}"><span class="folio-related-label">${kind}<img src="assets/sharkfolio-${marker}.gif" alt=""/></span><img class="folio-related-shark" src="${other.image}" alt=""/><b>${escape(other.name.replace(' Shark',''))}</b><small>${escape(relation.reason)}</small></button>`;
+ };
+ app.innerHTML=frame(`<div class="sharkfolio-shell"><header class="folio-header"><img class="folio-logo" src="assets/home-logo-shark.gif" alt=""/><h1>your sharkfolio</h1><nav class="folio-nav" aria-label="Sharkfolio navigation"><button type="button" data-folio-action="back">go back</button><span aria-hidden="true">|</span><button type="button" data-folio-action="card">shark ID</button><span aria-hidden="true">|</span><button type="button" data-folio-action="explore">explore</button></nav></header><div class="folio-divider" aria-hidden="true"></div><main class="folio-main"><section class="folio-left"><h2 class="folio-name">${escape(shark.name)}<span>${escape(shark.nickname)}</span></h2><div class="folio-traits" aria-label="Personality traits">${shark.traits.map(trait=>`<span>[${escape(trait)}]</span>`).join('')}</div><div class="folio-portrait"><img src="${shark.image}" alt="Pixel illustration of ${escape(shark.name)}"/><img class="folio-sparkle" src="assets/sharkfolio-sparkle.gif" alt=""/></div><div class="folio-relations">${relationCard(profile.compatible,'compatible with')}${relationCard(profile.incompatible,'not compatible with')}</div></section><section class="folio-right"><article class="folio-quote folio-glass"><blockquote>“${escape(profile.quote)}”</blockquote></article><div class="folio-strength-grid"><article class="folio-strength"><h3>your strengths are</h3><p>${escape(profile.strength)}</p><img src="assets/sharkfolio-weakness.gif" alt=""/></article><article class="folio-weakness"><h3>your weakness are</h3><p>${escape(profile.weakness)}</p><img src="assets/sharkfolio-strength.gif" alt=""/></article></div><div class="folio-count-row"><div class="folio-match-count"><img src="assets/sharkfolio-count-icon.gif" alt=""/><strong data-folio-match-count aria-live="polite">${matchLabel(matches)}</strong></div><div class="folio-count-art-panel"><img src="assets/sharkfolio-count-art.gif" alt=""/></div></div><article class="folio-about folio-glass"><p>${escape(shark.about)}</p></article></section></main></div>`,'panel--folio');
+
+ counterRpc('get_shark_count',{p_shark_id:id}).then(remote=>{
+  if(!Number.isFinite(remote))return;
+  localStorage.setItem(`sharkMatches:${id}`,String(remote));
+  if(state.page!=='sharkfolio'||state.folioSharkId!==id)return;
+  const countNode=app.querySelector('[data-folio-match-count]');
+  if(countNode?.isConnected)countNode.textContent=matchLabel(remote);
+ }).catch(error=>console.error('[COUNTER] Shark profile count request failed:',error));
+
+ app.querySelector('[data-folio-action="back"]').onclick=()=>setPage('result');
+ app.querySelector('[data-folio-action="card"]').onclick=()=>{
+  state.result={...(state.result||{}),primary:id,secondary:profile.compatible.id};
+  setPage('card');
+ };
+ app.querySelector('[data-folio-action="explore"]').onclick=()=>openSharkfolioExplore();
+ app.querySelectorAll('[data-folio-profile]').forEach(button=>button.onclick=()=>openSharkfolio(button.dataset.folioProfile));
+}
+
+function openSharkfolioExplore(){
+ dialog.classList.add('folio-construction-dialog');
+ dialog.setAttribute('aria-labelledby','folio-construction-title');
+ dialog.innerHTML=`<button type="button" class="folio-construction-close" aria-label="Close construction notice"><span aria-hidden="true"></span></button><h2 id="folio-construction-title">STILL UNDER<br/>CONSTRUCTION !!</h2><div class="folio-construction-update"><p>keep an eye out for updates</p><img src="assets/sharkfolio-construction-eye.png" alt=""/></div><img class="folio-construction-shark" src="assets/sharkfolio-construction-shark.png" alt="Pixel shark swimming"/>`;
+ dialog.showModal();
+ const close=()=>dialog.close();
+ dialog.querySelector('.folio-construction-close').onclick=close;
+ dialog.addEventListener('close',()=>{
+  dialog.classList.remove('folio-construction-dialog');
+  dialog.setAttribute('aria-labelledby','dialog-title');
+ },{once:true});
+ dialog.querySelector('.folio-construction-close').focus();
 }
 
 async function renderCard(){
@@ -737,7 +846,7 @@ function renderInfo(page){
 function renderWhat(){
  const count=Number(localStorage.getItem('sharksMatched')||0);
 
- app.innerHTML=frame(`<h1 class="page-title">WHAT IS THIS?</h1><div class="accent" aria-hidden="true"><i></i><i></i><i></i></div><p class="page-body">This is a website where you answer some questions, and get a shark that matches your personality!<br/>You get a personalized shark ID that you can download and share with your friends :D</p><div class="steps"><div class="step"><div class="step__num">1</div><h3>ANSWER</h3><p>10 quick, fun questions</p></div><div class="step"><div class="step__num">2</div><h3>MEET</h3><p>the shark that is you</p></div><div class="step"><div class="step__num">3</div><h3>SHARE</h3><p>download your Shark ID</p></div></div><div class="counter"><div class="live"><i></i> LIVE</div><div class="counter__label">SHARKS MATCHED SO FAR</div><div class="digits" aria-live="polite">${String(count).replace(/\B(?=(\d{3})+(?!\d))/g,',').split('').map(d=>d===','?'<span>,</span>':`<b>${d}</b>`).join('')}</div></div>`);
+ app.innerHTML=frame(`<div class="what-content"><header class="what-heading"><h1 class="what-title">WHAT IS THIS?</h1><img class="what-title-cat" src="assets/what-title-cat.png" alt=""/></header><div class="what-accent" aria-hidden="true"><i></i><i></i><i></i></div><div class="what-copy"><p>this is a website where you answer some questions, and get a shark that matches your personality, learn and explore ocean life!</p><p>you get a personalized shark ID that you can download and share with your friends :D</p></div><div class="what-steps"><article class="what-step"><div class="what-step-number">1</div><h2>ANSWER</h2><p>10 quick, fun questions</p></article><article class="what-step"><div class="what-step-number">2</div><h2>MEET</h2><p>the shark that is you</p></article><article class="what-step"><div class="what-step-number">3</div><h2>SHARE</h2><p>download your shark ID</p></article></div><div class="what-counter"><img class="what-counter-icon" src="assets/what-counter-shark.png" alt=""/><span class="what-counter-label">SHARKS MATCHED SO FAR</span><div class="what-counter-digits digits" aria-live="polite">${String(count).replace(/\B(?=(\d{3})+(?!\d))/g,',').split('').map(d=>d===','?'<span>,</span>':`<b>${d}</b>`).join('')}</div></div></div>`,'panel--what');
 
  refreshCounter();
 }
@@ -769,20 +878,24 @@ window.setInterval(()=>{
 },60000);
 
 function renderWhy(){
- app.innerHTML=frame(`<h1 class="page-title">WHY IS THIS?</h1><div class="accent" aria-hidden="true"><i></i><i></i><i></i></div><div class="stats"><article class="stat"><span class="pill pill--pink">SHARKS KILLED</span><div class="stat__num">70 MILLION</div><p>by people each year (estimated)</p></article><div class="vs">VS</div><article class="stat"><span class="pill pill--mint">HUMANS ATTACKED</span><div class="stat__num">80</div><p>by sharks each year</p></article></div><div class="banners"><div class="banner banner--ladder">a ladder is more likely to kill you than a shark is.</div><div class="banner banner--dino">sharks have been here even before the dinosaurs, keeping the ecosystem in check.</div></div>`);
+ app.innerHTML=frame(`<div class="why-content"><header class="why-heading"><h1 class="page-title why-title">WHY IS THIS?</h1><img class="why-title-cat" src="assets/why-title-cat.png" alt=""/></header><div class="accent why-accent" aria-hidden="true"><i></i><i></i><i></i></div><div class="stats why-stats"><article class="stat why-stat"><span class="pill pill--pink">PEOPLE vs SHARKS</span><div class="stat__num">70 MILLION</div><p>sharks are killed by people every year (estimated)</p></article><div class="vs">VS</div><article class="stat why-stat"><span class="pill pill--mint">SHARKS vs PEOPLE</span><div class="stat__num">80</div><p>humans are attacked by sharks every year</p></article></div><div class="why-ladder banner"><p>sharks have been mischaracterized so much.&nbsp;&nbsp;<img class="why-ladder-shark" src="assets/why-ladder-shark.png" alt=""/>&nbsp;&nbsp;They are deadly of course, but not as much they have been portrayed to be!</p></div><div class="why-dino banner"><p>sharks have been here even before the dinosaurs, keeping the ecosystem in check. We wish this spot to be safe space for all those who love ocean life&nbsp;&nbsp;<img class="why-dino-fish" src="assets/why-dino-fish.png" alt=""/>&nbsp;&nbsp;and wish learn about them&nbsp;&nbsp;<img class="why-dino-shark" src="assets/why-dino-shark.png" alt=""/>&nbsp;!</p></div></div>`,'panel--why');
 }
 
 function renderWho(){
- app.innerHTML=frame(`<h1 class="page-title">WHO IS THIS?</h1><div class="accent" aria-hidden="true"><i></i><i></i><i></i></div><p class="subtitle">a catalogue for sharks. 14 of them, and one of them is you.</p><div class="catalogue">${CATALOGUE_ORDER.map(id=>{
+ app.innerHTML=frame(`<div class="who-content"><header class="who-heading"><h1 class="page-title who-title">WHO IS THIS?</h1><img class="who-title-cat" src="assets/who-title-cat.png" alt=""/></header><div class="accent who-accent" aria-hidden="true"><i></i><i></i><i></i></div><p class="subtitle who-subtitle">a catalogue for sharks. 14 of them, and one of them is you.</p><div class="catalogue who-catalogue">${CATALOGUE_ORDER.map(id=>{
   const s=SHARKS[id];
   return `<button class="tile ${state.result?.primary===id?'is-yours':''}" data-shark="${id}" aria-label="Learn about ${escape(s.name)}" style="--shark-color:${ZONES[id].color}"><span class="tile__art"><img src="${s.image}" alt=""/></span><span>${escape(s.name.replace(' Shark','').toUpperCase())}</span>${state.result?.primary===id?'<small>YOUR SHARK</small>':''}</button>`
- }).join('')}</div>`);
+ }).join('')}</div></div>`,'panel--who');
 
  app.querySelectorAll('[data-shark]').forEach(b=>b.onclick=()=>openShark(b.dataset.shark));
 }
 
 function openShark(id){
  const s=SHARKS[id];
+
+ dialog.classList.remove('folio-construction-dialog');
+ dialog.classList.remove('whats-new-dialog');
+ dialog.setAttribute('aria-labelledby','dialog-title');
 
  dialog.innerHTML=`<button class="dialog-close" aria-label="Close">×</button><img class="dialog-art" src="${s.image}" alt="${escape(s.name)}"/><h2 id="dialog-title">${escape(s.name)}</h2><h3>${escape(s.nickname)}</h3><div class="traits">${s.traits.map(t=>`<span class="trait">${escape(t)}</span>`).join('')}</div><p>${escape(s.about)}</p><p><b>FOUND IN</b><br/>${escape(s.found)}</p>`;
 
@@ -791,12 +904,18 @@ function openShark(id){
 }
 
 function renderWhere(){
- app.innerHTML=frame(`<h1 class="page-title">WHERE ARE THEY?</h1><p class="subtitle">hover over a glowing spot to meet the sharks that live there</p><div class="map-scroll"><div class="map-wrap" role="group" aria-label="Map showing where the 14 shark species are found"><img src="assets/map-land.svg" alt="Pixel map of the world"/>${CATALOGUE_ORDER.map(id=>{
-  const s=SHARKS[id],z=ZONES[id];
-  return `<button class="map-hotspot" data-shark="${id}" aria-label="${escape(s.name)}. ${escape(s.found)}" style="left:${z.x}%;top:${z.y}%;--spot:${z.color};--diameter:${z.radius*2}%"></button>`
- }).join('')}<aside class="map-card" aria-live="polite"></aside></div></div>`);
+ const markers=[
+  ['thresher',-4,166,70,90,-4,176,70,70],['hammerhead',36,276,90,90,46,286,70,70],
+  ['whale',676,396,90,90,686,406,70,70],['nurse',376,286,70,70,386,296,50,50],
+  ['lemon',236,176,70,70,246,186,50,50],['cookiecutter',916,226,80,90,926,236,70,70],
+  ['epaulette',756,356,70,60,766,366,50,50],['greenland',286,66,90,80,296,66,70,70],
+  ['spinner',286,316,90,90,296,326,70,70],['tangerine',216,226,50,60,216,246,30,30],
+  ['greatwhite',466,416,90,80,476,426,70,60],['tiger',926,366,70,70,936,376,50,50],
+  ['goblin',906,116,90,90,916,126,70,70],['wobbegong',916,426,70,70,926,436,50,50]
+ ];
+ app.innerHTML=frame(`<div class="where-content"><h1 class="page-title where-title">WHERE ARE THEY?</h1><img class="where-title-fish" src="assets/where-title-fish.png" alt=""/><p class="subtitle where-subtitle">hover over a glowing spot to meet the sharks that live there</p><div class="where-map-scroll"><div class="where-map" role="group" aria-label="Map showing where the 14 shark species are found"><img class="where-land" src="assets/where-land.svg" alt="Pixel map of the world"/><img class="where-coast" src="assets/where-coast.svg" alt=""/>${markers.map(([id,rx,ry,rw,rh,sx,sy,sw,sh])=>{const asset=id==='greatwhite'?'great-white':id;return `<button class="where-hotspot" data-where-shark="${id}" aria-label="${escape(SHARKS[id].name)}. ${escape(SHARKS[id].found)}" style="left:${rx*.1}cqw;top:${ry*.1}cqw;width:${rw*.1}cqw;height:${rh*.1}cqw;--shark-left:${(sx-rx)/rw*100}%;--shark-top:${(sy-ry)/rh*100}%;--shark-width:${sw*.1}cqw;--shark-height:${sh*.1}cqw"><img class="where-hotspot-ring" src="assets/where-ring-${asset}.svg" alt=""/>${id==='hammerhead'?'<img class="where-hover-halo" src="assets/where-hover-halo.svg" alt=""/>':''}<img class="where-hotspot-shark" src="assets/where-${asset}.svg" alt=""/></button>`}).join('')}<aside class="map-card" aria-live="polite"></aside></div></div></div>`,'panel--where');
 
- const wrap=app.querySelector('.map-wrap');
+ const wrap=app.querySelector('.where-map');
  const card=app.querySelector('.map-card');
 
  const show=id=>{
@@ -806,10 +925,10 @@ function renderWhere(){
   wrap.classList.add('is-hovering');
  };
 
- app.querySelectorAll('[data-shark]').forEach(b=>{
-  b.onpointerenter=()=>show(b.dataset.shark);
-  b.onfocus=()=>show(b.dataset.shark);
-  b.onclick=()=>show(b.dataset.shark);
+ app.querySelectorAll('[data-where-shark]').forEach(b=>{
+  b.onpointerenter=()=>show(b.dataset.whereShark);
+  b.onfocus=()=>show(b.dataset.whereShark);
+  b.onclick=()=>show(b.dataset.whereShark);
  });
 
  wrap.onpointerleave=()=>wrap.classList.remove('is-hovering');
@@ -817,11 +936,16 @@ function renderWhere(){
 
 document.querySelectorAll('.nav__link').forEach(a=>a.addEventListener('click',e=>{
  e.preventDefault();
+ if(a.dataset.page==='sharkfolio')return openSharkfolio(state.result?.primary);
  setPage(a.dataset.page);
 }));
 
 window.addEventListener('hashchange',()=>{
  const p=location.hash.slice(1);
+ if(p.startsWith('sharkfolio')){
+  const id=p.split('/')[1];if(SHARKS[id])state.folioSharkId=id;
+  setPage('sharkfolio');return;
+ }
  if(['what','why','who','where','quiz','home'].includes(p))setPage(p);
 });
 
@@ -835,14 +959,18 @@ document.addEventListener('keydown',e=>{
 });
 
 const hash=location.hash.slice(1);
-if(!applySharedCardFromUrl()&&['what','why','who','where'].includes(hash))state.page=hash;
+if(!applySharedCardFromUrl()){
+ if(hash.startsWith('sharkfolio')){const id=hash.split('/')[1];state.folioSharkId=SHARKS[id]?id:'thresher';state.page='sharkfolio';}
+ else if(['what','why','who','where'].includes(hash))state.page=hash;
+}
 render();
+if(state.page==='home')openWhatsNew();
 
 /* Pixel-stepped corners: remember each box's original border paint and width
    (the CSS then redraws the border as a ring so the stepped corners stay continuous). */
 const PX_BOXES = '.sound-toggle, .answer, .pixel-button, .field-box, .trait, .about-box, .id-photo, .tile__art';
 function liftPixelBoxes() {
-  document.querySelectorAll('.panel:not([data-ring]):not(.panel--id)').forEach((p) => {
+  document.querySelectorAll('.panel:not([data-ring]):not(.panel--id):not(.panel--home):not(.panel--what):not(.panel--why):not(.panel--who):not(.panel--where):not(.panel--quiz):not(.panel--folio)').forEach((p) => {
     const cs = getComputedStyle(p);
     p.style.setProperty('--ring-image', cs.backgroundImage);
     p.style.setProperty('--ring-color', cs.backgroundColor);

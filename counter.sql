@@ -49,6 +49,52 @@ revoke all on function public.complete_quiz(uuid) from public;
 grant execute on function public.get_count() to anon, authenticated;
 grant execute on function public.complete_quiz(uuid) to anon, authenticated;
 
+-- Per-shark match totals. Existing sessions predate per-shark tracking and cannot
+-- be attributed retroactively, so these totals start with results recorded below.
+create table if not exists public.shark_result_sessions (
+  session_id uuid primary key references public.shark_quiz_sessions(session_id) on delete cascade,
+  shark_id text not null check (shark_id in (
+    'thresher','hammerhead','whale','nurse','lemon','cookiecutter','epaulette',
+    'greenland','spinner','tangerine','greatwhite','tiger','goblin','wobbegong'
+  )),
+  recorded_at timestamptz not null default now()
+);
+
+alter table public.shark_result_sessions enable row level security;
+revoke all on public.shark_result_sessions from anon, authenticated;
+
+create or replace function public.record_shark_result(p_session_id uuid, p_shark_id text)
+returns bigint
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  current_total bigint;
+begin
+  insert into public.shark_result_sessions (session_id, shark_id)
+  values (p_session_id, p_shark_id)
+  on conflict (session_id) do update set shark_id = excluded.shark_id;
+
+  select count(*) into current_total
+  from public.shark_result_sessions
+  where shark_id = p_shark_id;
+  return current_total;
+end;
+$$;
+
+create or replace function public.get_shark_count(p_shark_id text)
+returns bigint
+language sql stable security definer
+set search_path = ''
+as $$
+  select count(*) from public.shark_result_sessions where shark_id = p_shark_id;
+$$;
+
+revoke all on function public.record_shark_result(uuid, text) from public;
+revoke all on function public.get_shark_count(text) from public;
+grant execute on function public.record_shark_result(uuid, text) to anon, authenticated;
+grant execute on function public.get_shark_count(text) to anon, authenticated;
+
 -- Record each download/share button activation without storing visitor details.
 -- The client-generated event UUID makes retries idempotent.
 create table if not exists public.shark_card_actions (

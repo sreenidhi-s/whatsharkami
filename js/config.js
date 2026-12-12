@@ -23,8 +23,8 @@ export const BUBBLE = {
 };
 
 export const CURSOR = {
-  size: 22,
-  trailLength: 7,
+  size: 30,
+  trailLength: 5,
   follow: 0.42,
   trailFollow: 0.18,
 };
