@@ -138,3 +138,48 @@ revoke all on function public.record_card_action(uuid, text) from public;
 revoke all on function public.get_card_action_counts() from public;
 grant execute on function public.record_card_action(uuid, text) to anon, authenticated;
 grant execute on function public.get_card_action_counts() to anon, authenticated;
+
+-- Visitor feedback submitted from the Shark ID page.
+-- Readable in the Supabase Table Editor (no public select policy).
+create table if not exists public.shark_feedback (
+  id uuid primary key default gen_random_uuid(),
+  message text not null check (char_length(btrim(message)) between 1 and 500),
+  shark_id text check (shark_id is null or shark_id in (
+    'thresher','hammerhead','whale','nurse','lemon','cookiecutter','epaulette',
+    'greenland','spinner','tangerine','greatwhite','tiger','goblin','wobbegong'
+  )),
+  visitor_name text check (visitor_name is null or char_length(visitor_name) <= 40),
+  created_at timestamptz not null default now()
+);
+
+alter table public.shark_feedback enable row level security;
+revoke all on public.shark_feedback from anon, authenticated;
+
+create or replace function public.submit_feedback(
+  p_message text,
+  p_shark_id text default null,
+  p_visitor_name text default null
+)
+returns boolean
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  cleaned text := btrim(coalesce(p_message, ''));
+begin
+  if char_length(cleaned) < 1 or char_length(cleaned) > 500 then
+    raise exception 'Feedback must be between 1 and 500 characters' using errcode = '22023';
+  end if;
+
+  insert into public.shark_feedback (message, shark_id, visitor_name)
+  values (
+    cleaned,
+    nullif(btrim(coalesce(p_shark_id, '')), ''),
+    left(nullif(btrim(coalesce(p_visitor_name, '')), ''), 40)
+  );
+  return true;
+end;
+$$;
+
+revoke all on function public.submit_feedback(text, text, text) from public;
+grant execute on function public.submit_feedback(text, text, text) to anon, authenticated;

@@ -4,3 +4,12 @@ window.SHARK_COUNTER = {
   url: 'https://wevdzzamgpogqoyebfeo.supabase.co',
   anonKey: 'sb_publishable_uIHjJ9BTi29NCQuVzSutYw_txQzt3dB',
 };
+
+// Optional email forwarding for Shark ID feedback (in addition to Supabase).
+// Uses FormSubmit by default for emailTo (first submission sends a 1-time
+// confirmation email to that address). You can also use formspreeUrl or web3formsKey.
+window.SHARK_FEEDBACK = {
+  emailTo: 'theoddbuttons@gmail.com',
+  formspreeUrl: '',
+  web3formsKey: '',
+};

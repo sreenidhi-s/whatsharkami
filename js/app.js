@@ -9,7 +9,7 @@ import { CARD_CUSTOMIZER_DATA } from './card-customizer-data.js';
 import { SHARKFOLIO_PROFILES } from './sharkfolio-data.js';
 
 const app=document.querySelector('#app'), dialog=document.querySelector('#shark-dialog');
-const state={page:'home',index:0,answers:[],order:[],result:null,name:sessionStorage.getItem('sharkName')||'',completed:false,completionId:null,hover:null,folioSharkId:null};
+const state={page:'home',index:0,answers:[],order:[],result:null,name:sessionStorage.getItem('sharkName')||'',completed:false,completionId:null,hover:null,folioSharkId:null,feedbackText:'',feedbackStatus:null,feedbackSending:false};
 state.customization={theme:'navy',border:'star',stickers:[],activeTab:'color',selectedSticker:null};
 let revealTimeout=null;
 let cardPreviewRevision=0;
@@ -151,7 +151,7 @@ function openWhatsNew(){
  dialog.setAttribute('aria-labelledby','whats-new-title');
  dialog.setAttribute('tabindex','-1');
  dialog.setAttribute('autofocus','');
- dialog.innerHTML=`<header class="wn-header"><img class="wn-logo" src="assets/whats-new-shark.png" alt=""/><h2 id="whats-new-title">what’s new?</h2><button type="button" class="wn-close" aria-label="Close what’s new"><span aria-hidden="true"></span></button></header><div class="wn-divider" aria-hidden="true"></div><section class="wn-updates" aria-label="What’s new"><p class="wn-update wn-update--ui">+ we have updated the <span class="wn-inline-art">UI !! <img src="assets/whats-new-ui.png" alt=""/></span></p><p class="wn-update wn-update--folio">+ newly added feature : sharkfolio! check out your compatible and non compatible <span class="wn-inline-art">sharks! <img src="assets/whats-new-folio.png" alt=""/></span></p><p class="wn-update wn-update--feedback">+ a feedback form, so you could give us your <span class="wn-inline-art">suggestions <img src="assets/whats-new-feedback.png" alt=""/></span></p><p class="wn-update wn-update--construction">+ under construction : an ocean <img src="assets/whats-new-under-construction.png" alt=""/> to explore along with other<br/>users and learn about ocean life !!</p><p class="wn-update wn-update--thanks">+ thank you for all the <span class="wn-inline-art">love <img src="assets/whats-new-thanks.png" alt=""/></span> you guys have shown for this<br/>project! we’ll keep working on to refine it!</p></section>`;
+ dialog.innerHTML=`<header class="wn-header"><img class="wn-logo" src="assets/whats-new-shark.png" alt=""/><h2 id="whats-new-title">what’s new?</h2><button type="button" class="wn-close" aria-label="Close what’s new"><span aria-hidden="true"></span></button></header><div class="wn-divider" aria-hidden="true"></div><section class="wn-updates" aria-label="What’s new"><p class="wn-update wn-update--ui">+ we have updated the <span class="wn-inline-art">UI !! <img src="assets/whats-new-ui.png" alt=""/></span></p><p class="wn-update wn-update--folio">+ newly added feature : sharkfolio! check out your compatible and non compatible <span class="wn-inline-art">sharks! <img src="assets/whats-new-folio.png" alt=""/></span></p><p class="wn-update wn-update--feedback">+ a feedback form, so you could give us your <span class="wn-inline-art">suggestions <img src="assets/whats-new-feedback.png" alt=""/></span></p><p class="wn-update wn-update--construction">+ under construction : an ocean <img src="assets/whats-new-under-construction.png" alt=""/> to explore along with other users <br/> and learn about ocean life !! Follow us on Instagram for Updates!!</p><p class="wn-update wn-update--thanks">+ thank you for all the <span class="wn-inline-art">love <img src="assets/whats-new-thanks.png" alt=""/></span> you guys have shown for this<br/>project! we’ll keep working on to refine it!</p></section>`;
  dialog.showModal();
  dialog.focus({preventScroll:true});
  dialog.querySelector('.wn-close').onclick=()=>dialog.close();
@@ -391,7 +391,7 @@ function renderSharkfolio(){
 function openSharkfolioExplore(){
  dialog.classList.add('folio-construction-dialog');
  dialog.setAttribute('aria-labelledby','folio-construction-title');
- dialog.innerHTML=`<button type="button" class="folio-construction-close" aria-label="Close construction notice"><span aria-hidden="true"></span></button><h2 id="folio-construction-title">STILL UNDER<br/>CONSTRUCTION !!</h2><div class="folio-construction-update"><p>keep an eye out for updates</p><img src="assets/sharkfolio-construction-eye.png" alt=""/></div><img class="folio-construction-shark" src="assets/sharkfolio-construction-shark.png" alt="Pixel shark swimming"/>`;
+ dialog.innerHTML=`<button type="button" class="folio-construction-close" aria-label="Close construction notice"><span aria-hidden="true"></span></button><h2 id="folio-construction-title">STILL UNDER<br/>CONSTRUCTION !!</h2><div class="folio-construction-update"><p>Follow us on instagram for updates!!</p><img src="assets/sharkfolio-construction-eye.png" alt=""/></div><img class="folio-construction-shark" src="assets/sharkfolio-construction-shark.png" alt="Pixel shark swimming"/>`;
  dialog.showModal();
  const close=()=>dialog.close();
  dialog.querySelector('.folio-construction-close').onclick=close;
@@ -405,13 +405,116 @@ function openSharkfolioExplore(){
 async function renderCard(){
  const s=SHARKS[state.result.primary];
  if(!state.name){state.name='SHARK FAN';sessionStorage.setItem('sharkName',state.name);}
- app.innerHTML=frame(`<div class="card-customizer-layout"><div class="card-preview-column"><div class="card-id-stage"><div class="card-preview-wrap"><p class="card-preview-loading">PRINTING YOUR SHARK ID...</p></div></div><div class="card-actions" aria-label="Shark ID actions"><button class="card-pill-button" data-action="download" aria-label="Download Shark ID" title="Download Shark ID"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13 3h6v12h6L16 24 7 15h6zM5 25h22v4H5z"/></svg><span>download</span></button><button class="card-pill-button" data-action="share" aria-label="Share Shark ID" title="Share Shark ID"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M18 2h12v12h-5V9L14 20l-4-4L21 5h-3zM4 9h12v5H9v13h14v-7h5v12H4z"/></svg><span>share</span></button><span class="instagram-widget instagram-widget--inline"><a class="instagram-link" href="https://www.instagram.com/theoddbuttons/" target="_blank" rel="noopener noreferrer" aria-label="Check out our Instagram page"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="4"/><circle cx="18" cy="6" r="1" fill="currentColor" stroke="none"/></svg></a><span class="instagram-tooltip" aria-hidden="true">Check out our insta page</span></span><button class="text-button card-retake" data-action="retake">↻ TAKE THE QUIZ AGAIN</button></div></div>${renderCustomizerPanel()}</div>`,'panel--id');
+ app.innerHTML=frame(`<div class="card-customizer-layout"><div class="card-preview-column"><div class="card-id-stage"><div class="card-preview-wrap"><p class="card-preview-loading">PRINTING YOUR SHARK ID...</p></div></div><div class="card-actions" aria-label="Shark ID actions"><button class="card-pill-button" data-action="download" aria-label="Download Shark ID" title="Download Shark ID"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13 3h6v12h6L16 24 7 15h6zM5 25h22v4H5z"/></svg><span>download</span></button><button class="card-pill-button" data-action="share" aria-label="Share Shark ID" title="Share Shark ID"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M18 2h12v12h-5V9L14 20l-4-4L21 5h-3zM4 9h12v5H9v13h14v-7h5v12H4z"/></svg><span>share</span></button><span class="instagram-widget instagram-widget--inline"><a class="instagram-link" href="https://www.instagram.com/theoddbuttons/" target="_blank" rel="noopener noreferrer" aria-label="Check out our Instagram page"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="4"/><circle cx="18" cy="6" r="1" fill="currentColor" stroke="none"/></svg></a><span class="instagram-tooltip" aria-hidden="true">Check out our insta page</span></span><button class="text-button card-retake" data-action="retake">↻ TAKE THE QUIZ AGAIN</button></div></div><div class="card-side-column">${renderCustomizerPanel()}${renderFeedbackBox()}</div></div>`,'panel--id');
 
  app.querySelector('[data-action="download"]').onclick=()=>{trackCardAction('download');downloadCard();};
  app.querySelector('[data-action="share"]').onclick=()=>{trackCardAction('share');shareCard();};
  app.querySelector('[data-action="retake"]').onclick=restart;
  bindCustomizerControls();
+ bindFeedbackControls();
  await refreshCardPreview(true);
+}
+
+function renderFeedbackBox(){
+ const status=state.feedbackStatus;
+ const text=state.feedbackText||'';
+ return `<form class="card-feedback" id="card-feedback-form" aria-label="Send feedback"><div class="feedback-heading"><h2>Feedback</h2><span class="feedback-count" aria-hidden="true">${text.length}/500</span></div><label class="sr-only" for="card-feedback-input">Share feedback or suggestions</label><textarea id="card-feedback-input" name="message" rows="3" maxlength="500" placeholder="got feedback or ideas? tell us!" ${state.feedbackSending?'disabled':''}>${escape(text)}</textarea><div class="feedback-footer"><p class="feedback-status ${status?.type?`is-${status.type}`:''}" aria-live="polite">${escape(status?.message||'')}</p><button type="submit" class="feedback-submit" ${state.feedbackSending?'disabled':''}>${state.feedbackSending?'Sending...':'Send'}</button></div></form>`;
+}
+
+function bindFeedbackControls(){
+ const form=app.querySelector('#card-feedback-form');
+ const input=app.querySelector('#card-feedback-input');
+ const count=app.querySelector('.feedback-count');
+ if(!form||!input)return;
+ input.oninput=()=>{
+  state.feedbackText=input.value.slice(0,500);
+  if(count)count.textContent=`${state.feedbackText.length}/500`;
+  if(state.feedbackStatus){
+   state.feedbackStatus=null;
+   const statusEl=form.querySelector('.feedback-status');
+   if(statusEl){statusEl.textContent='';statusEl.className='feedback-status';}
+  }
+ };
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  if(state.feedbackSending)return;
+  const message=input.value.trim().slice(0,500);
+  if(!message){
+   state.feedbackStatus={type:'error',message:'Write a quick note first!'};
+   renderFeedbackStatus(form);
+   input.focus();
+   return;
+  }
+  state.feedbackText=message;
+  state.feedbackSending=true;
+  state.feedbackStatus=null;
+  updateFeedbackUi(form);
+  const ok=await sendFeedback(message);
+  state.feedbackSending=false;
+  if(ok){
+   state.feedbackText='';
+   state.feedbackStatus={type:'success',message:'Thanks! Feedback sent.'};
+  }else{
+   state.feedbackStatus={type:'error',message:'Could not send right now. Try again!'};
+  }
+  if(form.isConnected)updateFeedbackUi(form);
+ };
+}
+
+function renderFeedbackStatus(form){
+ const statusEl=form.querySelector('.feedback-status');
+ if(!statusEl)return;
+ const status=state.feedbackStatus;
+ statusEl.textContent=status?.message||'';
+ statusEl.className=`feedback-status ${status?.type?`is-${status.type}`:''}`.trim();
+}
+
+function updateFeedbackUi(form){
+ const input=form.querySelector('#card-feedback-input');
+ const count=form.querySelector('.feedback-count');
+ const btn=form.querySelector('.feedback-submit');
+ if(input){input.value=state.feedbackText;input.disabled=state.feedbackSending;}
+ if(count)count.textContent=`${state.feedbackText.length}/500`;
+ if(btn){btn.disabled=state.feedbackSending;btn.textContent=state.feedbackSending?'Sending...':'Send';}
+ renderFeedbackStatus(form);
+}
+
+async function sendFeedback(message){
+ const sharkId=SHARKS[state.result?.primary]?state.result.primary:null;
+ const visitorName=(state.name||'').trim().slice(0,40)||null;
+ const tasks=[];
+
+ if(window.SHARK_COUNTER?.url&&window.SHARK_COUNTER?.anonKey){
+  tasks.push(counterRpc('submit_feedback',{p_message:message,p_shark_id:sharkId,p_visitor_name:visitorName}));
+ }
+
+ const fbCfg=window.SHARK_FEEDBACK||{};
+ if(fbCfg.emailTo){
+  tasks.push(fetch(`https://formsubmit.co/ajax/${encodeURIComponent(fbCfg.emailTo)}`,{
+   method:'POST',
+   headers:{Accept:'application/json','Content-Type':'application/json'},
+   body:JSON.stringify({_subject:'What Shark Am I? Feedback',name:visitorName||'Visitor',shark:sharkId||'',message})
+  }).then(async r=>{const data=await r.json().catch(()=>({}));if(!r.ok||data.success==='false'||data.success===false)throw new Error('FormSubmit failed');return true;}));
+ }
+ if(fbCfg.formspreeUrl){
+  tasks.push(fetch(fbCfg.formspreeUrl,{
+   method:'POST',
+   headers:{Accept:'application/json','Content-Type':'application/json'},
+   body:JSON.stringify({message,shark:sharkId||'',name:visitorName||'Visitor',source:'whatsharkami'})
+  }).then(r=>{if(!r.ok)throw new Error('Formspree failed');return true;}));
+ }
+ if(fbCfg.web3formsKey){
+  tasks.push(fetch('https://api.web3forms.com/submit',{
+   method:'POST',
+   headers:{Accept:'application/json','Content-Type':'application/json'},
+   body:JSON.stringify({access_key:fbCfg.web3formsKey,subject:'What Shark Am I? Feedback',name:visitorName||'Visitor',shark:sharkId||'',message})
+  }).then(async r=>{const data=await r.json().catch(()=>({}));if(!r.ok||data.success===false)throw new Error('Web3Forms failed');return true;}));
+ }
+
+ if(!tasks.length)return false;
+ const settled=await Promise.allSettled(tasks);
+ settled.forEach(res=>{if(res.status==='rejected')console.warn('[FEEDBACK] Delivery error:',res.reason);});
+ return settled.some(res=>res.status==='fulfilled');
 }
 
 function renderCustomizerPanel(){
