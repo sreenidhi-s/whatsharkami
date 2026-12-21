@@ -1,0 +1,310 @@
+{
+  "thresher": {
+    "file": "shark-thresher-swim.png",
+    "frameWidth": 64,
+    "frameHeight": 24,
+    "frames": 7,
+    "anims": {
+      "swim": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "turn": [
+        4,
+        5
+      ],
+      "noticed": [
+        6
+      ]
+    },
+    "facing": "right"
+  },
+  "hammerhead": {
+    "file": "shark-hammerhead-swim.png",
+    "frameWidth": 48,
+    "frameHeight": 24,
+    "frames": 7,
+    "anims": {
+      "swim": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "turn": [
+        4,
+        5
+      ],
+      "noticed": [
+        6
+      ]
+    },
+    "facing": "right"
+  },
+  "whale": {
+    "file": "shark-whale-swim.png",
+    "frameWidth": 80,
+    "frameHeight": 32,
+    "frames": 7,
+    "anims": {
+      "swim": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "turn": [
+        4,
+        5
+      ],
+      "noticed": [
+        6
+      ]
+    },
+    "facing": "right"
+  },
+  "nurse": {
+    "file": "shark-nurse-swim.png",
+    "frameWidth": 48,
+    "frameHeight": 20,
+    "frames": 7,
+    "anims": {
+      "swim": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "turn": [
+        4,
+        5
+      ],
+      "noticed": [
+        6
+      ]
+    },
+    "facing": "right"
+  },
+  "lemon": {
+    "file": "shark-lemon-swim.png",
+    "frameWidth": 44,
+    "frameHeight": 20,
+    "frames": 7,
+    "anims": {
+      "swim": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "turn": [
+        4,
+        5
+      ],
+      "noticed": [
+        6
+      ]
+    },
+    "facing": "right"
+  },
+  "cookiecutter": {
+    "file": "shark-cookiecutter-swim.png",
+    "frameWidth": 24,
+    "frameHeight": 10,
+    "frames": 7,
+    "anims": {
+      "swim": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "turn": [
+        4,
+        5
+      ],
+      "noticed": [
+        6
+      ]
+    },
+    "facing": "right"
+  },
+  "epaulette": {
+    "file": "shark-epaulette-swim.png",
+    "frameWidth": 40,
+    "frameHeight": 14,
+    "frames": 7,
+    "anims": {
+      "swim": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "turn": [
+        4,
+        5
+      ],
+      "noticed": [
+        6
+      ]
+    },
+    "facing": "right"
+  },
+  "greenland": {
+    "file": "shark-greenland-swim.png",
+    "frameWidth": 56,
+    "frameHeight": 24,
+    "frames": 7,
+    "anims": {
+      "swim": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "turn": [
+        4,
+        5
+      ],
+      "noticed": [
+        6
+      ]
+    },
+    "facing": "right"
+  },
+  "spinner": {
+    "file": "shark-spinner-swim.png",
+    "frameWidth": 40,
+    "frameHeight": 18,
+    "frames": 7,
+    "anims": {
+      "swim": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "turn": [
+        4,
+        5
+      ],
+      "noticed": [
+        6
+      ]
+    },
+    "facing": "right"
+  },
+  "tangerine": {
+    "file": "shark-tangerine-swim.png",
+    "frameWidth": 48,
+    "frameHeight": 20,
+    "frames": 7,
+    "anims": {
+      "swim": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "turn": [
+        4,
+        5
+      ],
+      "noticed": [
+        6
+      ]
+    },
+    "facing": "right"
+  },
+  "greatwhite": {
+    "file": "shark-greatwhite-swim.png",
+    "frameWidth": 56,
+    "frameHeight": 28,
+    "frames": 7,
+    "anims": {
+      "swim": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "turn": [
+        4,
+        5
+      ],
+      "noticed": [
+        6
+      ]
+    },
+    "facing": "right"
+  },
+  "tiger": {
+    "file": "shark-tiger-swim.png",
+    "frameWidth": 56,
+    "frameHeight": 24,
+    "frames": 7,
+    "anims": {
+      "swim": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "turn": [
+        4,
+        5
+      ],
+      "noticed": [
+        6
+      ]
+    },
+    "facing": "right"
+  },
+  "goblin": {
+    "file": "shark-goblin-swim.png",
+    "frameWidth": 48,
+    "frameHeight": 20,
+    "frames": 7,
+    "anims": {
+      "swim": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "turn": [
+        4,
+        5
+      ],
+      "noticed": [
+        6
+      ]
+    },
+    "facing": "right"
+  },
+  "wobbegong": {
+    "file": "shark-wobbegong-swim.png",
+    "frameWidth": 56,
+    "frameHeight": 20,
+    "frames": 7,
+    "anims": {
+      "swim": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "turn": [
+        4,
+        5
+      ],
+      "noticed": [
+        6
+      ]
+    },
+    "facing": "right"
+  }
+}

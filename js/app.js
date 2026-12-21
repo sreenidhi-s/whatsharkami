@@ -17,6 +17,11 @@ let homeWhaleTimers=[];
 let homeWhaleBubble=null;
 let whaleNodTimer=null;
 let whaleBubbleHideTimer=null;
+let exploreCleanup=null;
+let exploreLoadToken=0;
+let exploreDialog=null;
+let exploreMap=null;
+let exploreJournal=null;
 
 mountBubble(document.querySelector('#site-bubble'),{size:69,src:'assets/bubble.png',muted:true,ariaLabel:'Go to home page',onBurst:()=>setPage('home')});
 mountCursor();
@@ -28,7 +33,10 @@ const escape=(s='')=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>
 function setPage(page){
  if(revealTimeout&&page!=='scanning'){clearTimeout(revealTimeout);revealTimeout=null;}
  if(page!=='home')clearHomeWhale();
- state.page=page; history.replaceState(null,'',page==='sharkfolio'?`#sharkfolio/${state.folioSharkId||state.result?.primary||'thresher'}`:`#${page}`); render();
+ if(state.page==='explore'&&page!=='explore'){exploreLoadToken++;exploreJournal?.destroy();exploreJournal=null;exploreDialog?.destroy();exploreDialog=null;exploreMap?.destroy();exploreMap=null;exploreCleanup?.destroy();exploreCleanup=null;}
+ state.page=page;
+ const route=page==='explore'?'/explore':page==='sharkfolio'?`/#sharkfolio/${state.folioSharkId||state.result?.primary||'thresher'}`:`/#${page}`;
+ history.replaceState(null,'',route); render();
 }
 function frame(inner,cls=''){return `<section class="panel ${cls}"><div class="panel__inner">${inner}</div></section>`;}
 
@@ -81,11 +89,13 @@ function render(){
  document.body.classList.toggle('page-quiz',state.page==='quiz');
  document.body.classList.toggle('page-card',state.page==='card');
  document.body.classList.toggle('page-sharkfolio',state.page==='sharkfolio');
+ document.body.classList.toggle('page-explore',state.page==='explore');
  nav();
  if(['what','why','who','where'].includes(state.page)) return renderInfo(state.page);
  if(state.page==='scanning')return renderScanning();
  if(state.page==='card')return renderCard();
  if(state.page==='sharkfolio')return renderSharkfolio();
+ if(state.page==='explore')return renderExplore();
  if(state.page==='result')return renderResult();
  if(state.page==='quiz')return renderQuiz();
  return renderHome();
@@ -389,17 +399,92 @@ function renderSharkfolio(){
 }
 
 function openSharkfolioExplore(){
- dialog.classList.add('folio-construction-dialog');
- dialog.setAttribute('aria-labelledby','folio-construction-title');
- dialog.innerHTML=`<button type="button" class="folio-construction-close" aria-label="Close construction notice"><span aria-hidden="true"></span></button><h2 id="folio-construction-title">STILL UNDER<br/>CONSTRUCTION !!</h2><div class="folio-construction-update"><p>keep an eye out for updates</p><img src="assets/sharkfolio-construction-eye.png" alt=""/></div><img class="folio-construction-shark" src="assets/sharkfolio-construction-shark.png" alt="Pixel shark swimming"/>`;
- dialog.showModal();
- const close=()=>dialog.close();
- dialog.querySelector('.folio-construction-close').onclick=close;
- dialog.addEventListener('close',()=>{
-  dialog.classList.remove('folio-construction-dialog');
-  dialog.setAttribute('aria-labelledby','dialog-title');
- },{once:true});
- dialog.querySelector('.folio-construction-close').focus();
+ setPage('explore');
+}
+
+async function renderExplore(){
+ const token=++exploreLoadToken;
+ app.innerHTML=`<section class="explore-shell" aria-label="Explore the ocean"><nav class="explore-top-nav" aria-label="Explore navigation"><button data-explore-action="journal">JOURNAL</button><button data-explore-action="map">MAP</button><button data-explore-action="folio">SHARKFOLIO</button><button data-explore-action="card">SHARK ID</button></nav><div class="explore-game-frame"><div class="explore-loading" role="status"><span class="explore-loading-bubble" aria-hidden="true"></span><p>PREPARING YOUR OCEAN...</p></div><div class="explore-game" id="explore-game" aria-label="Pixel ocean exploration map"></div></div><details class="explore-tools"><summary>EXPLORE CONTROLS</summary><div class="explore-tool-content"><button data-explore-action="home">BACK TO HOME</button></div></details></section>`;
+ app.querySelector('[data-explore-action="home"]').onclick=()=>setPage('home');
+ app.querySelector('[data-explore-action="folio"]').onclick=()=>openSharkfolio(state.result?.primary);
+ app.querySelector('[data-explore-action="card"]').onclick=()=>state.result?setPage('card'):setPage('home');
+ const journalButton=app.querySelector('[data-explore-action="journal"]');
+ const mapButton=app.querySelector('[data-explore-action="map"]');
+ mapButton.disabled=true;
+ journalButton.disabled=true;
+ try{
+  const [{mountExplore}, {EXPLORE_ZONES,validateRegions}, {EXPLORE_CONFIG}, {createDiscoveries}, {createSharkDialog}, {createMapPreview}, {createJournal}, {createWorldProgress}]=await Promise.all([import('./explore/boot.js'),import('./explore/data.js'),import('./explore/config.js'),import('./explore/discoveries.js'),import('./explore/shark-dialog.js'),import('./explore/map-preview.js'),import('./explore/journal.js'),import('./explore/world.js')]);
+  if(token!==exploreLoadToken||state.page!=='explore')return;
+  const errors=validateRegions();
+  if(errors.length)throw new Error(errors.join('; '));
+  let storage;
+  try{storage=window.localStorage;}catch{}
+  const discoveries=createDiscoveries(storage);
+  const progress=createWorldProgress(storage);
+  exploreMap=createMapPreview({zones:EXPLORE_ZONES,progress,discoveries,pause:()=>exploreCleanup?.pause(),resume:()=>exploreCleanup?.resume(),onTravel:id=>exploreCleanup?.fastTravel(id)});
+  mapButton.disabled=false;
+  mapButton.onclick=()=>exploreMap?.open(progress.location?.id);
+  exploreDialog=createSharkDialog({
+   sharks:SHARKS,profiles:SHARKFOLIO_PROFILES,zones:EXPLORE_ZONES,discoveries,
+   pause:()=>exploreCleanup?.pause(),resume:()=>{if(!exploreMap?.isOpen)exploreCleanup?.resume();},
+   getCount:async id=>{
+    if(!window.SHARK_COUNTER?.url||!window.SHARK_COUNTER?.anonKey)return null;
+    return counterRpc('get_shark_count',{p_shark_id:id});
+   },
+   onMap:id=>exploreMap?.open(id)
+  });
+  exploreJournal=createJournal({sharks:SHARKS,order:CATALOGUE_ORDER,profiles:SHARKFOLIO_PROFILES,discoveries,
+   pause:()=>exploreCleanup?.pause(),resume:()=>exploreCleanup?.resume(),
+   onOpenShark:id=>exploreDialog?.open(id)
+  });
+  journalButton.disabled=false;
+  journalButton.onclick=()=>exploreJournal?.open();
+  const frame=app.querySelector('.explore-game-frame');
+  const loading=frame.querySelector('.explore-loading');
+  const regionIndicator=document.createElement('p');
+  regionIndicator.className='explore-region-indicator';
+  regionIndicator.setAttribute('role','status');
+  frame.append(regionIndicator);
+  const showError=error=>{
+   if(token!==exploreLoadToken)return;
+   console.error('[EXPLORE]',error);
+   exploreCleanup?.destroy();exploreCleanup=null;
+   frame.innerHTML=`<div class="explore-error" role="alert"><h2>THE OCEAN IS TAKING A MOMENT</h2><p>Explore could not start on this device.</p><button class="explore-back-button" data-retry>RETRY</button><a class="explore-back" href="/#home">BACK TO HOME</a></div>`;
+   frame.querySelector('[data-retry]').onclick=()=>renderExplore();
+   frame.querySelector('a').onclick=e=>{e.preventDefault();setPage('home');};
+  };
+  const encounters=document.createElement('section');
+  encounters.className='explore-encounters';
+  encounters.setAttribute('aria-label','Sharks in this region');
+  const tools=app.querySelector('.explore-tool-content');
+  tools.append(encounters);
+  const updateEncounters=region=>{
+   const zone=EXPLORE_ZONES.find(item=>item.id===region);
+   if(!zone)return;
+   regionIndicator.textContent=zone.name;
+   encounters.innerHTML=`<p>SHARKS IN ${escape(zone.name.toUpperCase())}</p><div>${zone.sharks.map(id=>`<button type="button" data-encounter="${id}">${escape(SHARKS[id].name)}</button>`).join('')}</div><p class="explore-encounter-status" role="status" aria-live="polite">Select a shark or swim close to it.</p>`;
+   encounters.querySelectorAll('[data-encounter]').forEach(button=>button.onclick=()=>exploreCleanup?.interact(button.dataset.encounter));
+  };
+  exploreCleanup=mountExplore(frame.querySelector('#explore-game'),{config:EXPLORE_CONFIG,zones:EXPLORE_ZONES,progress,playerShark:state.completed?state.result?.primary:null,onRegion:region=>{
+   updateEncounters(region);
+  },onEncounter:id=>{
+   const shark=SHARKS[id];
+   if(!shark)return;
+   exploreDialog?.open(id);
+  },onReady:(error,region)=>{
+   if(error){showError(error);return;}
+   loading?.remove();
+   updateEncounters(region);
+   frame.parentElement.querySelectorAll('[data-region]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.region===region)));
+  }});
+ }catch(error){
+  console.error('[EXPLORE] Could not start the exploration scene.',error);
+  if(token!==exploreLoadToken)return;
+  const stage=app.querySelector('.explore-game-frame');
+  if(stage)stage.innerHTML=`<div class="explore-error" role="alert"><h2>THE OCEAN IS TAKING A MOMENT</h2><p>Explore could not start on this device.</p><button class="explore-back-button" data-retry>RETRY</button><a class="explore-back" href="/#home">BACK TO HOME</a></div>`;
+  stage?.querySelector('[data-retry]')?.addEventListener('click',()=>renderExplore());
+  stage?.querySelector('a')?.addEventListener('click',e=>{e.preventDefault();setPage('home');});
+ }
 }
 
 async function renderCard(){
@@ -949,6 +1034,11 @@ window.addEventListener('hashchange',()=>{
  if(['what','why','who','where','quiz','home'].includes(p))setPage(p);
 });
 
+window.addEventListener('popstate',()=>{
+ if(location.pathname.replace(/\/$/,'')==='/explore')setPage('explore');
+ else if(state.page==='explore')setPage('home');
+});
+
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&dialog.open)dialog.close();
  if(e.altKey&&e.key==='ArrowLeft'&&state.index>0){
@@ -959,7 +1049,8 @@ document.addEventListener('keydown',e=>{
 });
 
 const hash=location.hash.slice(1);
-if(!applySharedCardFromUrl()){
+if(location.pathname.replace(/\/$/,'')==='/explore')state.page='explore';
+else if(!applySharedCardFromUrl()){
  if(hash.startsWith('sharkfolio')){const id=hash.split('/')[1];state.folioSharkId=SHARKS[id]?id:'thresher';state.page='sharkfolio';}
  else if(['what','why','who','where'].includes(hash))state.page=hash;
 }

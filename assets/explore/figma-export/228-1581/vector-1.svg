@@ -1,0 +1,17 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="571" height="756" viewBox="0 0 571 756" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Rectangle 8" filter="url(#filter0_d_0_64)">
+<path d="M4 47C4 21.0426 25.0426 0 51 0H520C545.957 0 567 21.0426 567 47V701C567 726.957 545.957 748 520 748H51C25.0426 748 4 726.957 4 701V47Z" fill="#DEDEDE"/>
+</g>
+<defs>
+<filter id="filter0_d_0_64" x="0" y="0" width="571" height="756" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="4"/>
+<feGaussianBlur stdDeviation="2"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_64"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_64" result="shape"/>
+</filter>
+</defs>
+</svg>
