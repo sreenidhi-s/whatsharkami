@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coral Reef · Tiled preview</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#123653;color:#e8f9ff;font:16px system-ui}
+    header{padding:12px 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+    button{background:#bdf0cf;color:#13375e;border:2px solid #13375e;padding:8px 14px;cursor:pointer}
+    canvas{display:block;width:100%;height:calc(100dvh - 70px);image-rendering:pixelated;outline:none}
+  </style>
+</head>
+<body>
+  <header><strong>Coral Reef · Tiled preview</strong><span>Arrow keys / WASD to pan · + / − to zoom</span>
+    <button id="fit">Fit artwork</button><button id="detail">Actual pixels</button><a href="/#/explore" style="color:white">Back to site</a></header>
+  <canvas tabindex="0" aria-label="Tiled map preview"></canvas>
+  <script type="module" src="js/explore/tiled-preview.js"></script>
+</body>
+</html>

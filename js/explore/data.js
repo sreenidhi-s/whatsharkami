@@ -19,7 +19,7 @@ const regions = [
   ['caribbean', 'Caribbean & Atlantic', 1440, 540, 'bright tropical water', ['nurse', 'lemon', 'spinner', 'tangerine']],
   ['open-blue', 'Open Blue', 2880, 540, 'open ocean', ['whale']],
   ['coral-reef', 'Coral Reef', 4320, 540, 'warm reef shallows', ['epaulette', 'wobbegong', 'tiger']],
-  ['kelp-forest', 'Southern Kelp Forest', 5760, 540, 'temperate kelp water', ['greatwhite']],
+  ['kelp-forest', 'Southern Kelp Forest', 7200, 540, 'temperate kelp water', ['greatwhite']],
   ['arctic', 'Arctic', 2880, 0, 'icy northern water', ['greenland']],
   ['deep-sea', 'Deep Sea', 2880, 1080, 'dark deep water', ['goblin', 'cookiecutter']]
 ];
@@ -36,8 +36,8 @@ const connections = {
 
 export const EXPLORE_ZONES = Object.freeze(regions.map(([id, name, x, y, mood, sharks]) => ({
   id, name, mood, sharks,
-  width: id === 'eastern-pacific' ? 2880 : config.regionWidth,
-  height: ['eastern-pacific','caribbean'].includes(id) ? 810 : config.regionHeight,
+  width: ['eastern-pacific','coral-reef'].includes(id) ? 2880 : config.regionWidth,
+  height: id === 'coral-reef' ? 600 : ['eastern-pacific','caribbean'].includes(id) ? 810 : config.regionHeight,
   worldPosition: { x, y },
   connections: connections[id],
   layers: Object.entries(config.layerSpeeds).map(([key, speed]) => ({
@@ -47,7 +47,7 @@ export const EXPLORE_ZONES = Object.freeze(regions.map(([id, name, x, y, mood, s
   spawnPoints: sharks.map((shark, index) => ({
     shark,
     asset: `assets/explore/shark-${shark}-swim.png`,
-    x: (id === 'eastern-pacific' ? 2880 : config.regionWidth) * (index + 1) / (sharks.length + 1),
+    x: (['eastern-pacific','coral-reef'].includes(id) ? 2880 : config.regionWidth) * (index + 1) / (sharks.length + 1),
     y: SHARK_MOVEMENT[shark]?.floor
       ? config.regionHeight - config.floorDepth - config.sharkHeight / 2 - 4
       : config.regionHeight * (0.3 + (index % 3) * 0.16),

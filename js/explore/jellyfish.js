@@ -19,7 +19,8 @@ export function createJellyfish(scene, zone) {
     const x = zone.worldPosition.x + zone.width * (i + 1) / (count + 1);
     const y = zone.worldPosition.y + 100 + (i * 79 % Math.max(1, zone.height - 200));
     const sprite = scene.add.sprite(x, y, 'explore-jellyfish', 0).setDepth(-1)
-      .setScale(i % 3 === 0 ? 1 : 2).setAlpha(0.85).play('jellyfish-swim');
+      .setScale(zone.id === 'coral-reef' ? 1 : i % 3 === 0 ? 1 : 2)
+      .setAlpha(zone.id === 'coral-reef' ? 0.7 : 0.85).play('jellyfish-swim');
     return { sprite, x, y, phase: i * 2.1 };
   });
   return {

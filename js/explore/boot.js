@@ -6,8 +6,10 @@ import { createSharkState, stepShark, nearestShark } from './shark-behavior.js';
 import { resolveWorldPosition, streamedRegions } from './world.js';
 import { preloadEastern, createEasternRenderer, createSwimmer, animateSwimmer } from './eastern-scene.js';
 import { preloadCaribbean, createCaribbeanRenderer } from './caribbean-scene.js';
-import { preloadReef, createReefRenderer } from './reef-scene.js';
+import { preloadTiledCoral, createTiledCoral } from './tiled-coral-scene.js';
 import { preloadOpenBlue, createOpenBlueRenderer } from './open-blue-scene.js';
+import { preloadRegionalScenes, createRegionalScene } from './regional-scenes.js';
+import { preloadAmbientFish } from './ambient-fish.js';
 import { preloadWorldWater, createWorldWater } from './world-water.js';
 import { preloadEmotes, createEmoteController } from './emotes.js';
 import { preloadJellyfish, createJellyfish } from './jellyfish.js';
@@ -22,8 +24,10 @@ class OceanScene extends Phaser.Scene {
     this.load.image('water-reference', 'assets/explore/ocean-world.png');
     preloadEastern(this);
     preloadCaribbean(this);
-    preloadReef(this);
+    preloadTiledCoral(this);
     preloadOpenBlue(this);
+    preloadRegionalScenes(this);
+    preloadAmbientFish(this);
     preloadWorldWater(this);
     preloadEmotes(this);
     preloadJellyfish(this);
@@ -137,10 +141,11 @@ class OceanScene extends Phaser.Scene {
   loadChunk(zone) {
     if (!zone) return;
     const jellyfish = createJellyfish(this, zone);
-    if (['eastern-pacific','caribbean','coral-reef','open-blue'].includes(zone.id)) {
+    if (['eastern-pacific','caribbean','coral-reef','open-blue','kelp-forest','deep-sea','arctic'].includes(zone.id)) {
       const renderer = zone.id === 'eastern-pacific' ? createEasternRenderer(this, zone) :
         zone.id === 'caribbean' ? createCaribbeanRenderer(this, zone) :
-        zone.id === 'open-blue' ? createOpenBlueRenderer(this,zone) : createReefRenderer(this,zone);
+        zone.id === 'open-blue' ? createOpenBlueRenderer(this,zone) :
+        zone.id === 'coral-reef' ? createTiledCoral(this,zone) : createRegionalScene(this,zone);
       const actors = zone.spawnPoints.map((spawn,index) => {
         const state=createSharkState(spawn,this.settings,index);
         const worldState={id:state.id,x:zone.worldPosition.x+state.x,y:zone.worldPosition.y+state.y};
@@ -294,11 +299,22 @@ export function mountExplore(parent, options) {
     backgroundColor: '#13375e', pixelArt: true, antialias: false, roundPixels: true,
     scale: { mode: Phaser.Scale.NONE, width: options.config.width, height: options.config.height }, scene: [scene]
   });
+  // Keep one world pixel square at every viewport aspect ratio. The canvas
+  // changes its logical size instead of stretching a fixed 480 × 270 frame.
+  const resizeViewport = () => {
+    const rect=parent.getBoundingClientRect();
+    if (!rect.width || !rect.height || !game.isBooted) return;
+    const scale=2;
+    game.scale.resize(Math.max(1,Math.round(rect.width/scale)),Math.max(1,Math.round(rect.height/scale)));
+  };
+  const observer=new ResizeObserver(resizeViewport);
+  observer.observe(parent);
+  game.events.once(Phaser.Core.Events.READY,resizeViewport);
   return {
     fastTravel(id) { return scene.fastTravel(id); },
     pause() { if (scene.sys.isActive()) scene.scene.pause(); },
     resume() { if (scene.sys.isPaused()) scene.scene.resume(); },
     interact(id) { if ([...scene.chunks.values()].some(c => c.actors.some(a => a.state.id === id))) scene.encounter(id); },
-    destroy() { disposed = true; scene.inputBinding?.destroy(); game.destroy(true); parent.replaceChildren(); }
+    destroy() { disposed = true; observer.disconnect(); scene.inputBinding?.destroy(); game.destroy(true); parent.replaceChildren(); }
   };
 }

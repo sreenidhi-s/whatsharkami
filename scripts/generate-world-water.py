@@ -5,13 +5,13 @@ from PIL import Image
 out=Path(__file__).resolve().parents[1]/'assets/explore/world-water'
 out.mkdir(parents=True,exist_ok=True)
 regions=[(-1440,540,2880,810,'329e9f'),(1440,540,1440,810,'3db9c1'),
-         (2880,540,1440,540,'347fa6'),(4320,540,1440,540,'388ba9'),
-         (5760,540,1440,540,'407f88'),(2880,0,1440,540,'589fbc'),
+         (2880,540,1440,540,'347fa6'),(4320,540,2880,600,'388ba9'),
+         (7200,540,1440,540,'407f88'),(2880,0,1440,540,'589fbc'),
          (2880,1080,1440,810,'293d69')]
 def smooth(t):
     t=np.clip(t,0,1);return t*t*(3-2*t)
 def rgb(s):return np.array(tuple(bytes.fromhex(s)),dtype=np.float32)
-for tx in range(18):
+for tx in range(21):
     for ty in range(7):
         x=np.arange(-1440+tx*480,-1440+(tx+1)*480,dtype=np.float32)[None,:]
         y=np.arange(ty*270,(ty+1)*270,dtype=np.float32)[:,None]
